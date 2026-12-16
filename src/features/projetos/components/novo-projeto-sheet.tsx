@@ -211,12 +211,12 @@ export function NovoProjetoSheet({
       <SheetTrigger asChild>
         <Button variante="primario" className="gap-1.5">
           <Plus className="size-4" />
-          <span>Novo Projeto</span>
+          <span>Novo projeto</span>
         </Button>
       </SheetTrigger>
 
       <SheetContent
-        titulo="Novo Projeto Freela"
+        titulo="Novo projeto"
         descricao="Cadastre o escopo e o cronograma de recebimentos"
       >
         <form onSubmit={handleSubmit} className="space-y-4 py-2 pb-6">

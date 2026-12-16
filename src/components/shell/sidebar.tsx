@@ -18,6 +18,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/cn';
+import { NomeApp } from '@/features/identidade/components/identidade';
 import { PontoPendencia } from '@/features/pendencias/components/pendencias';
 
 interface ItemNavegacao {
@@ -48,7 +49,6 @@ const GRUPO_FINANCAS: ItemNavegacao[] = [
 
 export interface SidebarProps {
   recolhida?: boolean;
-  nomeApp?: string;
 }
 
 /**
@@ -57,7 +57,7 @@ export interface SidebarProps {
  * - Grupos claros (Resumo, Freela, Finanças, Ajustes).
  * - Sem gradientes, hairlines sutis e foco visível.
  */
-export function Sidebar({ recolhida = false, nomeApp = 'Controle' }: SidebarProps) {
+export function Sidebar({ recolhida = false }: SidebarProps) {
   const pathname = usePathname();
 
   const renderItem = (item: ItemNavegacao) => {
@@ -99,9 +99,9 @@ export function Sidebar({ recolhida = false, nomeApp = 'Controle' }: SidebarProp
       <div className="flex h-[var(--topbar-h)] items-center border-b border-separator px-4">
         <Link href="/" className="flex items-center gap-2.5 truncate font-bold text-headline text-label">
           <div className="flex size-7 shrink-0 items-center justify-center rounded-control bg-accent-fill text-on-accent text-footnote font-bold">
-            {nomeApp.slice(0, 1).toUpperCase()}
+            <NomeApp inicial />
           </div>
-          {!recolhida && <span className="truncate">{nomeApp}</span>}
+          {!recolhida && <span className="truncate"><NomeApp /></span>}
         </Link>
       </div>
 

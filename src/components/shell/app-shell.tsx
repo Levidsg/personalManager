@@ -2,6 +2,8 @@
 
 import { type ReactNode, useSyncExternalStore } from 'react';
 import { cn } from '@/lib/cn';
+import { IdentidadeProvider } from '@/features/identidade/components/identidade';
+import type { Identidade } from '@/features/identidade/tipos';
 import { Sidebar } from '@/components/shell/sidebar';
 import { TopBar } from '@/components/shell/top-bar';
 import { TabBar } from '@/components/shell/tab-bar';
@@ -35,11 +37,11 @@ function subscribeSidebar(callback: () => void) {
 
 export interface AppShellProps {
   children: ReactNode;
-  nomeApp?: string;
   pendencias: Promise<Pendencia[]>;
+  identidade: Promise<Identidade>;
 }
 
-export function AppShell({ children, nomeApp = 'Controle', pendencias }: AppShellProps) {
+export function AppShell({ children, pendencias, identidade }: AppShellProps) {
   const sidebarRecolhida = useSyncExternalStore(
     subscribeSidebar,
     getSidebarSnapshot,
@@ -53,10 +55,11 @@ export function AppShell({ children, nomeApp = 'Controle', pendencias }: AppShel
   };
 
   return (
+    <IdentidadeProvider identidade={identidade}>
     <PendenciasProvider pendencias={pendencias}>
     <div className="flex min-h-screen bg-canvas text-label overflow-x-hidden max-w-full w-full">
       {/* Sidebar no desktop (fixa) */}
-      <Sidebar recolhida={sidebarRecolhida} nomeApp={nomeApp} />
+      <Sidebar recolhida={sidebarRecolhida} />
       <div
         className={cn(
           'hidden lg:block shrink-0 transition-all duration-200',
@@ -68,7 +71,6 @@ export function AppShell({ children, nomeApp = 'Controle', pendencias }: AppShel
       {/* Conteúdo principal */}
       <div className="flex flex-1 flex-col min-w-0 overflow-x-hidden max-w-full w-full">
         <TopBar
-          nomeApp={nomeApp}
           onToggleSidebar={toggleSidebar}
           sidebarRecolhida={sidebarRecolhida}
         />
@@ -90,5 +92,6 @@ export function AppShell({ children, nomeApp = 'Controle', pendencias }: AppShel
       <CommandPalette />
     </div>
     </PendenciasProvider>
+    </IdentidadeProvider>
   );
 }

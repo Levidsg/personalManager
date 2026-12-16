@@ -15,7 +15,9 @@ const ABAS = [
   },
   {
     rotulo: 'Freela',
-    href: '/freela',
+    // Abre direto no quadro de projetos; as outras seções ficam a 1 toque na barra do Freela.
+    href: '/projetos',
+    rotaPendencia: '/freela',
     icone: Briefcase,
     ativoSe: (p: string) =>
       p.startsWith('/freela') ||
@@ -74,7 +76,7 @@ export function TabBar() {
           >
             <span className="relative">
               <Icone className="size-5" strokeWidth={ativo ? 2.2 : 1.75} />
-              <PontoPendencia rota={aba.href} className="absolute -right-1 -top-0.5" />
+              <PontoPendencia rota={'rotaPendencia' in aba ? aba.rotaPendencia : aba.href} className="absolute -right-1 -top-0.5" />
             </span>
             <span className="text-caption2 leading-none">{aba.rotulo}</span>
           </Link>

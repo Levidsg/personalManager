@@ -12,15 +12,34 @@ export const statusProjetoEnumZod = z.enum([
 
 export type StatusProjeto = z.infer<typeof statusProjetoEnumZod>;
 
-export const COLUNAS_KANBAN: { status: StatusProjeto; titulo: string }[] = [
-  { status: 'lead', titulo: 'Lead' },
-  { status: 'proposta', titulo: 'Proposta' },
-  { status: 'em_andamento', titulo: 'Em Andamento' },
-  { status: 'em_revisao', titulo: 'Em Revisão' },
+/** Etapas do quadro. Projeto nasce "Em andamento": não há mais funil de Lead/Proposta. */
+export const COLUNAS_KANBAN: { status: StatusDoQuadro; titulo: string }[] = [
+  { status: 'em_andamento', titulo: 'Em andamento' },
+  { status: 'em_revisao', titulo: 'Em revisão' },
   { status: 'entregue', titulo: 'Entregue' },
   { status: 'concluido', titulo: 'Concluído' },
   { status: 'cancelado', titulo: 'Cancelado' },
 ];
+
+export type StatusDoQuadro = Exclude<StatusProjeto, 'lead' | 'proposta'>;
+
+export const statusDoQuadroZod = z.enum([
+  'em_andamento',
+  'em_revisao',
+  'entregue',
+  'concluido',
+  'cancelado',
+]);
+
+/** Projetos antigos em Lead/Proposta entram no quadro como "Em andamento". */
+export function statusNoQuadro(status: StatusProjeto): StatusDoQuadro {
+  return status === 'lead' || status === 'proposta' ? 'em_andamento' : status;
+}
+
+export function tituloDoStatus(status: StatusProjeto): string {
+  const alvo = statusNoQuadro(status);
+  return COLUNAS_KANBAN.find((c) => c.status === alvo)?.titulo ?? alvo;
+}
 
 export const parcelaInputSchema = z.object({
   descricao: z.string().min(1, 'Descrição da parcela é obrigatória'),
@@ -46,9 +65,11 @@ export const novoProjetoSchema = z.object({
 export type NovoProjetoInput = z.infer<typeof novoProjetoSchema>;
 
 export const atualizarProjetoSchema = z.object({
-  titulo: z.string().min(2).optional(),
+  clienteId: z.string().uuid('Cliente inválido').optional(),
+  servicoId: z.string().uuid('Serviço inválido').optional(),
+  titulo: z.string().min(2, 'O título deve ter pelo menos 2 caracteres').optional(),
   descricao: z.string().optional().nullable(),
-  status: statusProjetoEnumZod.optional(),
+  status: statusDoQuadroZod.optional(),
   valorTotalCentavos: z.number().int().min(1).optional(),
   prazoEntrega: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   revisoesIncluidas: z.number().int().min(0).optional(),

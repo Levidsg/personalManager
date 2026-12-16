@@ -26,7 +26,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         className={cn(
           'material z-50 min-w-[180px] overflow-hidden rounded-control p-1 text-subhead shadow-float border border-separator',
-          'animate-pop',
+          'animate-pop data-[state=closed]:animate-pop-out',
           className,
         )}
         {...props}

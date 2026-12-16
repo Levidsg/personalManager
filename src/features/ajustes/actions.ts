@@ -30,6 +30,7 @@ export async function salvarConfiguracoes(dados: SalvarConfiguracoesInput) {
   revalidatePath('/lancamentos');
   revalidatePath('/contribuicao');
   revalidatePath('/clientes');
-  revalidatePath('/');
+  // Nome do app e nome de exibição aparecem no layout (barra lateral, topo, título da aba).
+  revalidatePath('/', 'layout');
   return { sucesso: true };
 }

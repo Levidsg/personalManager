@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Building, Calendar, CheckCircle2, Clock, Timer } from 'lucide-react';
-import { getProjetoById } from '@/features/projetos/queries';
+import { getOpcoesDeProjeto, getProjetoById } from '@/features/projetos/queries';
+import { EditarProjetoBotao } from '@/features/projetos/components/editar-projeto-sheet';
 import { formatarMoeda } from '@/lib/money';
 import { formatarData } from '@/lib/dates';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +14,7 @@ export default async function ProjetoDetalhesPage(props: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await props.params;
-  const dados = await getProjetoById(id);
+  const [dados, opcoes] = await Promise.all([getProjetoById(id), getOpcoesDeProjeto()]);
 
   if (!dados) {
     notFound();
@@ -31,12 +32,11 @@ export default async function ProjetoDetalhesPage(props: {
     valorHoraEfetivoCentavos,
   } = dados;
 
-  const temRecebidos = totalRecebidoCentavos > 0;
 
   return (
     <div className="space-y-6">
-      {/* Botão Voltar */}
-      <div>
+      {/* Voltar e editar */}
+      <div className="flex items-center justify-between gap-3">
         <Link
           href="/projetos"
           className="inline-flex items-center gap-1.5 text-caption1 font-medium text-secondary hover:text-label transition-colors"
@@ -44,6 +44,23 @@ export default async function ProjetoDetalhesPage(props: {
           <ArrowLeft className="size-4" />
           <span>Voltar para projetos</span>
         </Link>
+        <EditarProjetoBotao
+          projeto={{
+            id: projeto.id,
+            clienteId: projeto.clienteId,
+            servicoId: projeto.servicoId,
+            titulo: projeto.titulo,
+            descricao: projeto.descricao,
+            valorTotalCentavos: projeto.valorTotalCentavos,
+            prazoEntrega: projeto.prazoEntrega,
+            revisoesIncluidas: projeto.revisoesIncluidas,
+            revisoesUsadas: projeto.revisoesUsadas,
+            horasEstimadas: projeto.horasEstimadas,
+            totalRecebidoCentavos,
+          }}
+          clientes={opcoes.clientes}
+          servicos={opcoes.servicos}
+        />
       </div>
 
       {/* Header Principal do Projeto */}
@@ -111,7 +128,6 @@ export default async function ProjetoDetalhesPage(props: {
             statusAtual={projeto.status}
             revisoesUsadas={projeto.revisoesUsadas}
             revisoesIncluidas={projeto.revisoesIncluidas}
-            temRecebidos={temRecebidos}
           />
         </div>
       </div>

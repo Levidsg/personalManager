@@ -3,24 +3,20 @@
 import { useTransition } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
-import { atualizarRevisoesUsadas, atualizarStatusProjeto, excluirProjeto } from '../actions';
+import { atualizarRevisoesUsadas, atualizarStatusProjeto } from '../actions';
 import { COLUNAS_KANBAN, type StatusProjeto } from '../schema';
-import { useRouter } from 'next/navigation';
 
 export function ProjetoDetalheAcoes({
   id,
   statusAtual,
   revisoesUsadas,
   revisoesIncluidas,
-  temRecebidos,
 }: {
   id: string;
   statusAtual: StatusProjeto;
   revisoesUsadas: number;
   revisoesIncluidas: number;
-  temRecebidos: boolean;
 }) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const handleMudarStatus = (novoStatus: StatusProjeto) => {
@@ -42,20 +38,6 @@ export function ProjetoDetalheAcoes({
         toast.sucesso('Contagem de revisões atualizada.');
       } catch {
         toast.erro('Erro ao atualizar revisões.');
-      }
-    });
-  };
-
-  const handleExcluir = () => {
-    if (!confirm('Deseja realmente excluir este projeto?')) return;
-    startTransition(async () => {
-      try {
-        await excluirProjeto(id);
-        toast.sucesso('Projeto excluído com sucesso.');
-        router.push('/projetos');
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Erro ao excluir projeto.';
-        toast.erro(msg);
       }
     });
   };
@@ -105,17 +87,6 @@ export function ProjetoDetalheAcoes({
         </button>
       </div>
 
-      {/* Botão Excluir */}
-      {!temRecebidos && (
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={handleExcluir}
-          className="text-caption2 text-red-600 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-500/10 transition-colors ml-auto cursor-pointer"
-        >
-          Excluir projeto
-        </button>
-      )}
     </div>
   );
 }

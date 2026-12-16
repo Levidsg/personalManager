@@ -106,7 +106,7 @@ export function TimerGlobal({
         <div>
           <div className="flex items-center gap-2">
             <span className="text-caption2 font-semibold uppercase tracking-wider text-tertiary">
-              Timer de Produção (§8.5)
+              Cronômetro
             </span>
             {timerAtivo && (
               <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-accent px-1.5 py-0.5 rounded-full bg-accent/10 border border-accent/20">

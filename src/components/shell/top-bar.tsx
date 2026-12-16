@@ -12,9 +12,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { usePrivacidade } from '@/hooks/use-privacidade';
 import { abrirPaletaComandos } from '@/components/ui/command-palette';
+import { NomeApp } from '@/features/identidade/components/identidade';
 
 export interface TopBarProps {
-  nomeApp?: string;
   onToggleSidebar?: () => void;
   sidebarRecolhida?: boolean;
 }
@@ -25,14 +25,14 @@ export interface TopBarProps {
  * - Modo privacidade (botão olho).
  * - No desktop: botão de recolher sidebar e botão + de ações rápidas.
  */
-export function TopBar({ nomeApp = 'Controle', onToggleSidebar }: TopBarProps) {
+export function TopBar({ onToggleSidebar }: TopBarProps) {
   const pathname = usePathname();
   const { privacidadeAtiva, togglePrivacidade } = usePrivacidade();
 
   // Título da página ou do app
-  const getTitulo = () => {
-    if (pathname === '/') return nomeApp;
-    if (pathname.startsWith('/freela')) return 'Freela';
+  const getTitulo = (): React.ReactNode => {
+    if (pathname === '/') return <NomeApp />;
+    if (pathname.startsWith('/freela')) return 'Horas e meta';
     if (pathname.startsWith('/financas')) return 'Finanças';
     if (pathname.startsWith('/ajustes')) return 'Ajustes';
     if (pathname.startsWith('/lancamentos')) return 'Lançamentos';
@@ -45,7 +45,7 @@ export function TopBar({ nomeApp = 'Controle', onToggleSidebar }: TopBarProps) {
     if (pathname.startsWith('/clientes')) return 'Clientes';
     if (pathname.startsWith('/recebimentos')) return 'Recebimentos';
     if (pathname.startsWith('/servicos')) return 'Serviços';
-    return nomeApp;
+    return <NomeApp />;
   };
 
   return (

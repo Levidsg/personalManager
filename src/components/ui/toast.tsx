@@ -10,6 +10,8 @@ export function Toaster() {
   return (
     <SonnerToaster
       position="bottom-center"
+      // No celular o toast fica acima da barra de abas e do botão +, não atrás deles.
+      mobileOffset={{ bottom: 'calc(var(--tabbar-h) + var(--safe-bottom) + 12px)' }}
       toastOptions={{
         unstyled: true,
         classNames: {
