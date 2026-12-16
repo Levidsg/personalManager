@@ -12,7 +12,6 @@ import {
   Receipt,
   Heart,
   Tag,
-  Timer,
   Settings,
   type LucideIcon,
 } from 'lucide-react';
@@ -37,7 +36,6 @@ const GRUPO_FREELA: ItemNavegacao[] = [
   { rotulo: 'Clientes', href: '/clientes', icone: Users },
   { rotulo: 'Recebimentos', href: '/recebimentos', icone: DollarSign },
   { rotulo: 'Serviços', href: '/servicos', icone: Layers },
-  { rotulo: 'Horas e meta', href: '/freela', icone: Timer },
 ];
 
 const GRUPO_FINANCAS: ItemNavegacao[] = [

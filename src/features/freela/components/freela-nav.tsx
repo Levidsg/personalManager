@@ -11,7 +11,6 @@ export const SECOES_FREELA = [
   { rotulo: 'Recebimentos', href: '/recebimentos' },
   { rotulo: 'Clientes', href: '/clientes' },
   { rotulo: 'Serviços', href: '/servicos' },
-  { rotulo: 'Horas e meta', href: '/freela' },
 ] as const;
 
 /**
@@ -50,10 +49,7 @@ export function FreelaNav() {
               >
                 {secao.rotulo}
               </Link>
-              {/* "/freela" agrega as outras seções; o ponto só faz sentido nas seções reais. */}
-              {secao.href !== '/freela' && (
-                <PontoPendencia rota={secao.href} className="absolute right-1 top-0.5" />
-              )}
+              <PontoPendencia rota={secao.href} className="absolute right-1 top-0.5" />
             </li>
           );
         })}
