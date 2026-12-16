@@ -9,9 +9,16 @@ export interface TransacaoExtrato {
   descricao: string;
   /** Negativo = saída (despesa); positivo = entrada (receita). */
   valorCentavos: number;
+  /**
+   * Movimento que não é gasto nem receita de verdade (transferência entre contas suas,
+   * dinheiro guardado em caixinha, estorno). Vem desmarcado na revisão.
+   */
+  movimentoInterno?: MotivoInterno;
 }
 
-export type FormatoExtrato = 'ofx' | 'csv';
+export type MotivoInterno = 'transferencia' | 'reserva' | 'estorno';
+
+export type FormatoExtrato = 'ofx' | 'csv' | 'pdf';
 
 export class ErroExtrato extends Error {}
 
@@ -55,7 +62,7 @@ export function lerData(bruto: string): string | null {
   let a: string, m: string, d: string;
   let r = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
   if (r) [, a, m, d] = r as unknown as [string, string, string, string];
-  else if ((r = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(s))) {
+  else if ((r = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/.exec(s))) {
     [, d, m, a] = r as unknown as [string, string, string, string];
     if (a.length === 2) a = `20${a}`;
   } else if ((r = /^(\d{4})(\d{2})(\d{2})/.exec(s))) [, a, m, d] = r as unknown as [string, string, string, string];
@@ -173,9 +180,135 @@ export function lerCsv(texto: string): ResultadoCsv {
   return { transacoes, pareceFatura: transacoes.every((t) => t.valorCentavos > 0) };
 }
 
+/* ---------------- PDF (texto já extraído) ---------------- */
+
+const DATA_PDF = String.raw`\d{2}[/-]\d{2}[/-]\d{4}`;
+const VALOR_PDF = String.raw`R\$\s*-?\s*[\d.]+,\d{2}`;
+
+/**
+ * Linha de movimento no formato do extrato de conta do Mercado Pago (e parecidos):
+ * `Data  Descrição (pode quebrar linha)  ID da operação  R$ valor  R$ saldo`.
+ * A descrição não pode conter outra data nem "R$", o que impede que o cabeçalho
+ * ("Periodo: De 01-11-2026 al 30-11-2026 … Saldo inicial: R$ …") vire transação.
+ */
+const LINHA_PDF = new RegExp(
+  String.raw`(${DATA_PDF})\s+((?:(?!${DATA_PDF}|R\$)[\s\S])+?)\s+(?:(\d{6,})\s+)?(${VALOR_PDF})(?:\s+(${VALOR_PDF}))?`,
+  'g',
+);
+
+export interface Conferencia {
+  entradasCentavos: number;
+  saidasCentavos: number;
+  lidasEntradas: number;
+  lidasSaidas: number;
+}
+
+export interface ResultadoPdf extends ResultadoCsv {
+  /** Totais do cabeçalho, quando o banco informa; usados para conferir a leitura. */
+  conferencia: Conferencia | null;
+}
+
+function titularDoExtrato(texto: string): string | null {
+  // Mercado Pago: "EXTRATO DE CONTA" seguido do nome do titular e de "CPF/CNPJ:".
+  const r = /EXTRATO DE CONTA\s+([^\n]+?)\s+CPF/i.exec(texto);
+  const nome = r?.[1]?.trim();
+  return nome && nome.split(/\s+/).length >= 2 ? normalizar(nome) : null;
+}
+
+function totalDoCabecalho(texto: string, rotulo: string): number | null {
+  const r = new RegExp(`${rotulo}:?\\s*(${VALOR_PDF})`, 'i').exec(texto);
+  return r ? lerValor(r[1]!) : null;
+}
+
+/** Classifica movimentos que não devem entrar como despesa/receita. */
+function motivoInterno(descricao: string, titular: string | null): MotivoInterno | undefined {
+  const d = normalizar(descricao);
+  if (/^dinheiro (reservado|retirado)\b/.test(d)) return 'reserva';
+  if (/^(reembolso|estorno|devolucao)\b/.test(d)) return 'estorno';
+  if (titular && /^(pix|transferencia)\b/.test(d)) {
+    // Primeiro e último nome do titular na descrição = conta sua (em outro banco ou não).
+    const partes = titular.replace(/[^a-z\s]/g, '').split(/\s+/);
+    const primeiro = partes[0];
+    const ultimo = partes[partes.length - 1];
+    if (primeiro && ultimo && new RegExp(`\\b${primeiro}\\b[\\s\\S]*\\b${ultimo}\\b`).test(d)) return 'transferencia';
+  }
+  return undefined;
+}
+
+/**
+ * Lê o texto extraído de um extrato em PDF. Junta as quebras de linha das descrições,
+ * agrupa os "Rendimentos" diários em um lançamento por mês e marca como internos
+ * os movimentos entre contas do próprio titular, caixinhas e estornos.
+ */
+export function lerPdf(texto: string): ResultadoPdf {
+  const inicioTabela = texto.search(/DETALHE DOS MOVIMENTOS|\bData\s+Descri/i);
+  const corpo = inicioTabela >= 0 ? texto.slice(inicioTabela) : texto;
+  const titular = titularDoExtrato(texto);
+
+  const lidas: (TransacaoExtrato & { id?: string })[] = [];
+  for (const m of corpo.matchAll(LINHA_PDF)) {
+    const data = lerData(m[1]!);
+    const valor = lerValor(m[4]!);
+    if (!data || valor === null || valor === 0) continue;
+    lidas.push({ data, descricao: limparDescricao(m[2]!), valorCentavos: valor, id: m[3] });
+  }
+  if (lidas.length === 0) {
+    throw new ErroExtrato('Não encontrei movimentações neste PDF. Ele precisa ser o extrato com texto (não uma foto).');
+  }
+
+  const conferencia = (() => {
+    const entradas = totalDoCabecalho(texto, 'Entradas');
+    const saidas = totalDoCabecalho(texto, 'Sa[ií]das');
+    if (entradas === null || saidas === null) return null;
+    return {
+      entradasCentavos: entradas,
+      saidasCentavos: saidas,
+      lidasEntradas: lidas.filter((t) => t.valorCentavos > 0).reduce((s, t) => s + t.valorCentavos, 0),
+      lidasSaidas: lidas.filter((t) => t.valorCentavos < 0).reduce((s, t) => s + t.valorCentavos, 0),
+    };
+  })();
+
+  // Estorno com o mesmo ID da operação original anula as duas pontas.
+  const estornados = new Set<number>();
+  lidas.forEach((t, i) => {
+    if (motivoInterno(t.descricao, titular) !== 'estorno') return;
+    const original = lidas.findIndex(
+      (o, j) => j !== i && !estornados.has(j) && o.valorCentavos === -t.valorCentavos && (t.id ? o.id === t.id : true),
+    );
+    if (original >= 0) estornados.add(original);
+  });
+
+  const transacoes: TransacaoExtrato[] = [];
+  const rendimentos = new Map<string, { data: string; valorCentavos: number }>();
+  lidas.forEach((t, i) => {
+    if (/^rendimentos?$/i.test(t.descricao)) {
+      const mes = t.data.slice(0, 7);
+      const atual = rendimentos.get(mes) ?? { data: t.data, valorCentavos: 0 };
+      atual.valorCentavos += t.valorCentavos;
+      if (t.data > atual.data) atual.data = t.data;
+      rendimentos.set(mes, atual);
+      return;
+    }
+    const motivo = estornados.has(i) ? 'estorno' : motivoInterno(t.descricao, titular);
+    transacoes.push({
+      data: t.data,
+      descricao: t.descricao,
+      valorCentavos: t.valorCentavos,
+      ...(motivo ? { movimentoInterno: motivo } : {}),
+    });
+  });
+  for (const r of rendimentos.values()) {
+    if (r.valorCentavos !== 0) transacoes.push({ data: r.data, descricao: 'Rendimentos da conta', valorCentavos: r.valorCentavos });
+  }
+  transacoes.sort((a, b) => a.data.localeCompare(b.data));
+
+  return { transacoes, pareceFatura: false, conferencia };
+}
+
 /* ---------------- entrada única ---------------- */
 
 export function detectarFormato(nomeArquivo: string, texto: string): FormatoExtrato {
+  if (/\.pdf$/i.test(nomeArquivo)) return 'pdf';
   if (/\.ofx$/i.test(nomeArquivo) || /<OFX>|OFXHEADER/i.test(texto.slice(0, 2000))) return 'ofx';
   return 'csv';
 }
@@ -190,8 +323,10 @@ export function decodificarArquivo(bytes: ArrayBuffer): string {
   return utf8;
 }
 
-export function lerExtrato(nomeArquivo: string, texto: string): ResultadoCsv {
-  if (detectarFormato(nomeArquivo, texto) === 'ofx') {
+export function lerExtrato(nomeArquivo: string, texto: string): ResultadoCsv & { conferencia?: Conferencia | null } {
+  const formato = detectarFormato(nomeArquivo, texto);
+  if (formato === 'pdf') return lerPdf(texto);
+  if (formato === 'ofx') {
     return { transacoes: lerOfx(texto), pareceFatura: false };
   }
   return lerCsv(texto);
@@ -216,7 +351,7 @@ const PALAVRAS: { termos: RegExp; categoria: string[] }[] = [
   { termos: /ifood|rappi|restaurante|lanchonete|padaria|burger|pizza|mcdonald|bar |cafe/, categoria: ['alimenta', 'restaurante', 'lazer'] },
   { termos: /uber|99app|99 tecnologia|posto|shell|ipiranga|petrobras|combust|estacion|sem parar|metro|onibus/, categoria: ['transporte', 'gasolina', 'combust'] },
   { termos: /aluguel|condominio|enel|light|cemig|sabesp|copasa|energia|agua|gas |internet|vivo|claro|tim /, categoria: ['moradia', 'aluguel', 'casa', 'contas'] },
-  { termos: /netflix|spotify|disney|hbo|prime video|youtube|apple|icloud|google one|deezer/, categoria: ['assinatura', 'lazer', 'entretenimento'] },
+  { termos: /netflix|spotify|disney|hbo|prime video|amazon prime|youtube|apple|icloud|google|deezer|max\.com|globoplay/, categoria: ['assinatura', 'lazer', 'entretenimento'] },
   { termos: /farmacia|drogaria|droga raia|drogasil|pague menos|hospital|clinica|laborat|unimed|amil/, categoria: ['saude', 'farmacia'] },
   { termos: /academia|smart fit|smartfit|bluefit|crossfit/, categoria: ['academia'] },
   { termos: /renner|riachuelo|c&a|zara|shein|centauro|nike|adidas|netshoes/, categoria: ['roupa', 'vestu'] },

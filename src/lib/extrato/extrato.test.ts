@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { chaveDescricao, lerCsv, lerData, lerExtrato, lerOfx, lerValor, sugerirCategoria } from '.';
+import {
+  ErroExtrato,
+  chaveDescricao,
+  detectarFormato,
+  lerCsv,
+  lerData,
+  lerExtrato,
+  lerOfx,
+  lerPdf,
+  lerValor,
+  sugerirCategoria,
+} from '.';
 
 describe('lerValor', () => {
   it.each([
@@ -107,5 +118,86 @@ describe('sugerirCategoria', () => {
 
   it('não chuta quando não sabe', () => {
     expect(sugerirCategoria('XPTO LTDA', categorias, new Map())).toBeNull();
+  });
+});
+
+describe('lerPdf (extrato de conta Mercado Pago)', () => {
+  // Texto como o pdf.js extrai: descrições longas quebram linha; cabeçalho repete a cada página.
+  const texto = [
+    '1/2 ',
+    'EXTRATO DE CONTA',
+    'Fulana Teste da Silva',
+    'CPF/CNPJ:  00000000000   1   12345678 Agência:   Conta: ',
+    'De 01-11-2026 al 30-11-2026',
+    'Periodo: Saldo inicial:   R$ 100,00   Entradas:   R$ 330,05',
+    'Saidas:   R$ -290,00',
+    'DETALHE DOS MOVIMENTOS',
+    'Data   Descrição   ID da operação   Valor   Saldo',
+    '03-11-2026   Rendimentos   1752560574647   R$ 0,03   R$ 100,03',
+    '03-11-2026   Pix enviado Padaria',
+    'Pão Quente  187595265844   R$ -10,00   R$ 90,03',
+    '04-11-2026',
+    'Pagamento com Pix Loja',
+    'Exemplo LTDA.',
+    '187777261440   R$ -60,00   R$ 30,03',
+    '05-11-2026   Pix recebido FULANA',
+    'TESTE DA SILVA   187894067800   R$ 200,00   R$ 230,03',
+    'Mercado Pago Instituição de Pagamento Ltda. CNPJ n.º 10.573.521/0001-91. Av. das Nações Unidas, nº 3.003',
+    '2/2 ',
+    'Data   Descrição   ID da operação   Valor   Saldo',
+    '06-11-2026   Dinheiro reservado Viagem   190000000001   R$ -100,00   R$ 130,03',
+    '07-11-2026   Reembolso de transferência enviada Loja',
+    'Exemplo LTDA.  187777261440   R$ 60,00   R$ 190,03',
+    '08-11-2026   Pagamento Netflix   190000000002   R$ -120,00   R$ 70,03',
+    '09-11-2026   Dinheiro retirado Viagem   190000000003   R$ 70,00   R$ 140,03',
+    '10-11-2026   Rendimentos   1752560574648   R$ 0,02   R$ 140,05',
+  ].join('\n');
+
+  it('lê todas as linhas, inclusive descrições quebradas, e confere com os totais', () => {
+    const r = lerPdf(texto);
+    expect(r.conferencia).toEqual({
+      entradasCentavos: 33005,
+      saidasCentavos: -29000,
+      lidasEntradas: 33005,
+      lidasSaidas: -29000,
+    });
+    expect(r.transacoes.map((t) => t.descricao)).toContain('Pagamento com Pix Loja Exemplo LTDA.');
+    expect(r.transacoes.find((t) => t.descricao.startsWith('Pix enviado'))).toMatchObject({
+      data: '2026-11-03',
+      descricao: 'Pix enviado Padaria Pão Quente',
+      valorCentavos: -1000,
+    });
+  });
+
+  it('agrupa rendimentos e marca movimentos internos', () => {
+    const r = lerPdf(texto);
+    expect(r.transacoes.filter((t) => /rendimento/i.test(t.descricao))).toEqual([
+      { data: '2026-11-10', descricao: 'Rendimentos da conta', valorCentavos: 5 },
+    ]);
+    const motivo = (inicio: string) => r.transacoes.find((t) => t.descricao.startsWith(inicio))?.movimentoInterno;
+    expect(motivo('Pix recebido FULANA')).toBe('transferencia');
+    expect(motivo('Dinheiro reservado')).toBe('reserva');
+    expect(motivo('Dinheiro retirado')).toBe('reserva');
+    expect(motivo('Reembolso')).toBe('estorno');
+    expect(motivo('Pagamento com Pix Loja')).toBe('estorno');
+    expect(motivo('Pix enviado Padaria')).toBeUndefined();
+    expect(motivo('Pagamento Netflix')).toBeUndefined();
+  });
+
+  it('é escolhido pela extensão .pdf', () => {
+    expect(detectarFormato('extrato.pdf', '')).toBe('pdf');
+    expect(lerExtrato('extrato.pdf', texto).transacoes.length).toBe(8);
+  });
+
+  it('não confunde o período do cabeçalho com uma transação', () => {
+    expect(lerPdf(texto).transacoes.every((t) => !t.descricao.includes('Saldo'))).toBe(true);
+  });
+
+  it('aceita data com hífen', () => {
+    expect(lerData('03-11-2026')).toBe('2026-11-03');
+  });
+
+  it('avisa quando o PDF não tem movimentos legíveis', () => {
+    expect(() => lerPdf('documento escaneado')).toThrow(ErroExtrato);
   });
 });

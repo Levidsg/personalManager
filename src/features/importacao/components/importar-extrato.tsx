@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Check, FileUp, Loader2, RotateCcw } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, Check, CircleCheck, FileUp, Loader2, RotateCcw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition, type DragEvent } from 'react';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,16 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 import { formatarData, mesDe } from '@/lib/dates';
-import { ErroExtrato, chaveDescricao, decodificarArquivo, lerExtrato, type TransacaoExtrato } from '@/lib/extrato';
+import {
+  ErroExtrato,
+  chaveDescricao,
+  decodificarArquivo,
+  detectarFormato,
+  lerExtrato,
+  type Conferencia,
+  type MotivoInterno,
+  type TransacaoExtrato,
+} from '@/lib/extrato';
 import { formatarMoeda } from '@/lib/money';
 import { importarLancamentos, prepararImportacao } from '../actions';
 import type { ItemImportacao } from '../schema';
@@ -39,11 +48,18 @@ interface Linha {
   valorOriginal: number;
   marcada: boolean;
   duplicada: boolean;
+  interno?: MotivoInterno;
   categoriaId: string | null;
   /** O usuário escolheu a categoria desta linha (não propaga por cima). */
   categoriaManual: boolean;
   tipoEntrada: TipoEntrada;
 }
+
+const MOTIVOS: Record<MotivoInterno, string> = {
+  transferencia: 'Entre suas contas',
+  reserva: 'Caixinha / reserva',
+  estorno: 'Estornado',
+};
 
 type Filtro = 'todas' | 'pendentes' | 'despesas' | 'receitas';
 
@@ -60,6 +76,7 @@ export function ImportarExtrato({ categorias }: Props) {
   const [linhas, setLinhas] = useState<Linha[] | null>(null);
   const [nomeArquivo, setNomeArquivo] = useState('');
   const [pareceFatura, setPareceFatura] = useState(false);
+  const [conferencia, setConferencia] = useState<Conferencia | null>(null);
   const [positivoEhGasto, setPositivoEhGasto] = useState(false);
   const [metodo, setMetodo] = useState<Metodo>('pix');
   const [filtro, setFiltro] = useState<Filtro>('todas');
@@ -75,7 +92,11 @@ export function ImportarExtrato({ categorias }: Props) {
   const abrirArquivo = (arquivo: File) => {
     startLeitura(async () => {
       try {
-        const texto = decodificarArquivo(await arquivo.arrayBuffer());
+        const bytes = await arquivo.arrayBuffer();
+        const texto =
+          detectarFormato(arquivo.name, '') === 'pdf'
+            ? await (await import('@/lib/extrato/pdf')).extrairTextoPdf(bytes)
+            : decodificarArquivo(bytes);
         const lido = lerExtrato(arquivo.name, texto);
         // Fatura de cartão: os gastos vêm positivos. Para sugerir categorias, invertemos o sinal.
         const transacoes: TransacaoExtrato[] = lido.pareceFatura
@@ -84,6 +105,7 @@ export function ImportarExtrato({ categorias }: Props) {
         const preparadas = await prepararImportacao(transacoes);
         setNomeArquivo(arquivo.name);
         setPareceFatura(lido.pareceFatura);
+        setConferencia(lido.conferencia ?? null);
         setPositivoEhGasto(false);
         setMetodo(lido.pareceFatura ? 'cartao_credito' : 'pix');
         setFiltro('todas');
@@ -93,8 +115,9 @@ export function ImportarExtrato({ categorias }: Props) {
             data: t.data,
             descricao: t.descricao,
             valorOriginal: t.valorCentavos,
-            marcada: !t.duplicada,
+            marcada: !t.duplicada && !t.movimentoInterno,
             duplicada: t.duplicada,
+            interno: t.movimentoInterno,
             categoriaId: t.categoriaSugeridaId,
             categoriaManual: false,
             tipoEntrada: 'outras',
@@ -104,7 +127,7 @@ export function ImportarExtrato({ categorias }: Props) {
         toast.erro(
           erro instanceof ErroExtrato
             ? erro.message
-            : 'Não consegui ler esse arquivo. Exporte o extrato em OFX ou CSV e tente de novo.',
+            : 'Não consegui ler esse arquivo. Use o extrato em PDF, OFX ou CSV exportado pelo banco.',
         );
       }
     });
@@ -220,7 +243,7 @@ export function ImportarExtrato({ categorias }: Props) {
             {lendo ? 'Lendo o extrato…' : 'Escolha o extrato do banco'}
           </span>
           <span className="max-w-sm text-footnote text-label-2">
-            Arquivo OFX ou CSV. Nada é salvo até você revisar e confirmar.
+            PDF, OFX ou CSV. Nada é salvo até você revisar e confirmar.
           </span>
           {!lendo && (
             <span className="mt-1 inline-flex h-11 items-center rounded-control bg-accent-fill px-5 text-headline font-semibold text-on-accent lg:h-9 lg:text-subhead">
@@ -229,7 +252,7 @@ export function ImportarExtrato({ categorias }: Props) {
           )}
           <input
             type="file"
-            accept=".ofx,.csv,.txt,text/csv,application/x-ofx"
+            accept=".pdf,.ofx,.csv,.txt,application/pdf,text/csv,application/x-ofx"
             className="sr-only"
             onChange={(e) => {
               const arquivo = e.target.files?.[0];
@@ -243,7 +266,9 @@ export function ImportarExtrato({ categorias }: Props) {
           <p className="font-semibold text-label">Onde encontro o arquivo?</p>
           <p className="mt-1">
             No app ou site do banco, abra o extrato da conta (ou a fatura do cartão), escolha o período e procure por
-            &quot;Exportar&quot;. Prefira OFX; CSV também funciona.
+            &quot;Exportar&quot;. O PDF do extrato de conta do Mercado Pago é lido direto; OFX e CSV também funcionam.
+            Rendimentos diários viram um lançamento só, e transferências entre suas contas, caixinhas e estornos
+            já vêm desmarcados.
           </p>
         </div>
       </div>
@@ -285,6 +310,8 @@ export function ImportarExtrato({ categorias }: Props) {
             Trocar
           </Button>
         </div>
+
+        {conferencia && <AvisoConferencia conferencia={conferencia} />}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
@@ -370,13 +397,19 @@ export function ImportarExtrato({ categorias }: Props) {
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-subhead font-medium text-label">{l.descricao}</p>
+                    <p className="line-clamp-2 text-subhead font-medium break-words text-label">{l.descricao}</p>
                     <p className="flex flex-wrap items-center gap-x-2 text-caption1 text-label-2">
                       {formatarData(l.data, { omitirAnoSe: Number(l.data.slice(0, 4)) })}
                       {l.duplicada && (
                         <span className="inline-flex items-center gap-1 font-medium text-warning">
                           <AlertTriangle className="size-3" aria-hidden="true" />
                           Parece já lançado
+                        </span>
+                      )}
+                      {l.interno && (
+                        <span className="inline-flex items-center gap-1 font-medium text-label-2">
+                          <ArrowLeftRight className="size-3" aria-hidden="true" />
+                          {MOTIVOS[l.interno]}
                         </span>
                       )}
                     </p>
@@ -434,6 +467,37 @@ export function ImportarExtrato({ categorias }: Props) {
       <div className="material fixed inset-x-3 bottom-[calc(var(--tabbar-h)+var(--safe-bottom)+0.5rem)] z-40 rounded-2xl border border-separator p-3 shadow-float lg:hidden">
         {barraDeAcao}
       </div>
+    </div>
+  );
+}
+
+function AvisoConferencia({ conferencia: c }: { conferencia: Conferencia }) {
+  const bate = c.entradasCentavos === c.lidasEntradas && c.saidasCentavos === c.lidasSaidas;
+  return (
+    <div
+      className={cn(
+        'flex items-start gap-2 rounded-xl px-3 py-2.5 text-footnote',
+        bate ? 'bg-positive/10 text-label' : 'bg-warning/10 text-label',
+      )}
+    >
+      {bate ? (
+        <CircleCheck className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
+      ) : (
+        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+      )}
+      <p>
+        {bate ? 'Conferido com o extrato: ' : 'Os totais não bateram com o extrato. Revise antes de importar. '}
+        entradas <span data-sensivel>{formatarMoeda(c.lidasEntradas)}</span> e saídas{' '}
+        <span data-sensivel>{formatarMoeda(Math.abs(c.lidasSaidas))}</span>
+        {!bate && (
+          <>
+            {' '}
+            (o banco informa <span data-sensivel>{formatarMoeda(c.entradasCentavos)}</span> e{' '}
+            <span data-sensivel>{formatarMoeda(Math.abs(c.saidasCentavos))}</span>)
+          </>
+        )}
+        .
+      </p>
     </div>
   );
 }

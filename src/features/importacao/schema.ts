@@ -6,6 +6,7 @@ export const transacaoExtratoSchema = z.object({
   data,
   descricao: z.string().trim().min(1).max(100),
   valorCentavos: z.number().int().refine((v) => v !== 0, 'Valor zerado'),
+  movimentoInterno: z.enum(['transferencia', 'reserva', 'estorno']).optional(),
 });
 
 export const prepararImportacaoSchema = z.array(transacaoExtratoSchema).min(1).max(1000);
