@@ -131,6 +131,7 @@ describe('lerPdf (extrato de conta Mercado Pago)', () => {
     'De 01-11-2026 al 30-11-2026',
     'Periodo: Saldo inicial:   R$ 100,00   Entradas:   R$ 330,05',
     'Saidas:   R$ -290,00',
+    'Saldo final:   R$ 140,05',
     'DETALHE DOS MOVIMENTOS',
     'Data   Descrição   ID da operação   Valor   Saldo',
     '03-11-2026   Rendimentos   1752560574647   R$ 0,03   R$ 100,03',
@@ -191,6 +192,10 @@ describe('lerPdf (extrato de conta Mercado Pago)', () => {
 
   it('não confunde o período do cabeçalho com uma transação', () => {
     expect(lerPdf(texto).transacoes.every((t) => !t.descricao.includes('Saldo'))).toBe(true);
+  });
+
+  it('lê o saldo final e o fim do período', () => {
+    expect(lerPdf(texto).saldoFinal).toEqual({ valorCentavos: 14005, data: '2026-11-30' });
   });
 
   it('aceita data com hífen', () => {

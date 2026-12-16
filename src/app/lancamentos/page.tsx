@@ -49,7 +49,7 @@ export default async function LancamentosPage({ searchParams }: LancamentosPageP
             >
               <ChevronLeft className="size-4" />
             </Link>
-            <span className="px-3 text-caption1 font-semibold text-label capitalize min-w-[110px] text-center">
+            <span className="px-3 text-caption1 font-semibold text-label capitalize min-w-[110px] whitespace-nowrap text-center">
               {formatarMes(competencia)}
             </span>
             <Link

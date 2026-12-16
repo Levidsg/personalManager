@@ -135,7 +135,9 @@ export function NovoLancamentoSheet({
     <Sheet open={aberto} onOpenChange={setAberto}>
       <SheetTrigger asChild>
         <Button icone={<Plus className="size-4" strokeWidth={2} />}>
-          Novo lançamento
+          {/* No celular o botão fica só com o ícone para caber ao lado do mês. */}
+          <span className="hidden sm:inline">Novo lançamento</span>
+          <span className="sr-only sm:hidden">Novo lançamento</span>
         </Button>
       </SheetTrigger>
       <SheetContent

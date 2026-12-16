@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
-import { formatarData, mesDe } from '@/lib/dates';
+import { formatarData, mesDe, nomeDoMes, primeiroDia, somarMeses } from '@/lib/dates';
 import {
   ErroExtrato,
   chaveDescricao,
@@ -101,7 +101,17 @@ export function ImportarExtrato({ categorias }: Props) {
         // Fatura de cartão: os gastos vêm positivos. Para sugerir categorias, invertemos o sinal.
         const transacoes: TransacaoExtrato[] = lido.pareceFatura
           ? lido.transacoes.map((t) => ({ ...t, valorCentavos: -t.valorCentavos }))
-          : lido.transacoes;
+          : [...lido.transacoes];
+        // O saldo que sobrou no fim do extrato vira o "Fundo anterior" do mês seguinte.
+        const fundo = lido.saldoFinal && lido.saldoFinal.valorCentavos > 0 ? lido.saldoFinal : null;
+        if (fundo) {
+          const mes = mesDe(fundo.data);
+          transacoes.push({
+            data: primeiroDia(somarMeses(mes, 1)),
+            descricao: `Saldo que sobrou em ${nomeDoMes(mes)}`,
+            valorCentavos: fundo.valorCentavos,
+          });
+        }
         const preparadas = await prepararImportacao(transacoes);
         setNomeArquivo(arquivo.name);
         setPareceFatura(lido.pareceFatura);
@@ -120,7 +130,7 @@ export function ImportarExtrato({ categorias }: Props) {
             interno: t.movimentoInterno,
             categoriaId: t.categoriaSugeridaId,
             categoriaManual: false,
-            tipoEntrada: 'outras',
+            tipoEntrada: fundo && i === preparadas.length - 1 ? 'fundo_anterior' : 'outras',
           })),
         );
       } catch (erro) {

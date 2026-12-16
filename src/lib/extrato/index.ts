@@ -206,6 +206,8 @@ export interface Conferencia {
 export interface ResultadoPdf extends ResultadoCsv {
   /** Totais do cabeçalho, quando o banco informa; usados para conferir a leitura. */
   conferencia: Conferencia | null;
+  /** Saldo no fim do período e a data final do período (YYYY-MM-DD), quando o extrato informa. */
+  saldoFinal: { valorCentavos: number; data: string } | null;
 }
 
 function titularDoExtrato(texto: string): string | null {
@@ -302,7 +304,15 @@ export function lerPdf(texto: string): ResultadoPdf {
   }
   transacoes.sort((a, b) => a.data.localeCompare(b.data));
 
-  return { transacoes, pareceFatura: false, conferencia };
+  const saldoFinal = (() => {
+    const valor = totalDoCabecalho(texto, 'Saldo final');
+    const fim = new RegExp(String.raw`Per[ií]odo:?[\s\S]{0,40}?${DATA_PDF}\s+(?:al|a|at[eé])\s+(${DATA_PDF})`, 'i').exec(texto)
+      ?? new RegExp(String.raw`De\s+${DATA_PDF}\s+(?:al|a|at[eé])\s+(${DATA_PDF})`, 'i').exec(texto);
+    const data = fim ? lerData(fim[1]!) : (lidas[lidas.length - 1]?.data ?? null);
+    return valor !== null && data ? { valorCentavos: valor, data } : null;
+  })();
+
+  return { transacoes, pareceFatura: false, conferencia, saldoFinal };
 }
 
 /* ---------------- entrada única ---------------- */
@@ -323,7 +333,7 @@ export function decodificarArquivo(bytes: ArrayBuffer): string {
   return utf8;
 }
 
-export function lerExtrato(nomeArquivo: string, texto: string): ResultadoCsv & { conferencia?: Conferencia | null } {
+export function lerExtrato(nomeArquivo: string, texto: string): ResultadoCsv & Partial<Omit<ResultadoPdf, keyof ResultadoCsv>> {
   const formato = detectarFormato(nomeArquivo, texto);
   if (formato === 'pdf') return lerPdf(texto);
   if (formato === 'ofx') {
