@@ -10,7 +10,7 @@ import {
   type ProjetoPipeline,
 } from '@/lib/finance';
 import { somar, type Centavos } from '@/lib/money';
-import { COLUNAS_KANBAN, type StatusProjeto } from './schema';
+import { COLUNAS_KANBAN, statusNoQuadro, type StatusDoQuadro } from './schema';
 
 export interface ProjetoComRelacoes {
   id: string;
@@ -23,7 +23,7 @@ export interface ProjetoComRelacoes {
   servicoCor: string;
   titulo: string;
   descricao: string | null;
-  status: StatusProjeto;
+  status: StatusDoQuadro;
   valorTotalCentavos: Centavos;
   dataInicio: string;
   prazoEntrega: string;
@@ -41,7 +41,7 @@ export interface ProjetoComRelacoes {
 }
 
 export interface ColunaKanban {
-  status: StatusProjeto;
+  status: StatusDoQuadro;
   titulo: string;
   projetos: ProjetoComRelacoes[];
   quantidade: number;
@@ -49,6 +49,37 @@ export interface ColunaKanban {
 }
 
 export { COLUNAS_KANBAN };
+
+type LinhaCliente = typeof clientes.$inferSelect;
+type LinhaServico = typeof servicos.$inferSelect;
+
+function opcoesDeProjeto(listaClientes: LinhaCliente[], listaServicos: LinhaServico[]) {
+  return {
+    clientes: listaClientes
+      .filter((c) => !c.arquivado)
+      .map((c) => ({ id: c.id, nome: c.nome })),
+    servicos: listaServicos
+      .filter((s) => s.ativo)
+      .map((s) => ({
+        id: s.id,
+        nome: s.nome,
+        precoBaseCentavos: s.precoBaseCentavos,
+        prazoMedioDias: s.prazoMedioDias,
+        revisoesIncluidas: s.revisoesIncluidas,
+      })),
+  };
+}
+
+export type OpcoesDeProjeto = ReturnType<typeof opcoesDeProjeto>;
+
+/** Clientes e serviços disponíveis para os formulários de projeto. */
+export async function getOpcoesDeProjeto(): Promise<OpcoesDeProjeto> {
+  const [listaClientes, listaServicos] = await Promise.all([
+    db.select().from(clientes),
+    db.select().from(servicos),
+  ]);
+  return opcoesDeProjeto(listaClientes, listaServicos);
+}
 
 export async function getProjetos() {
   const [listaProjetos, listaClientes, listaServicos, listaRecebimentos] = await Promise.all([
@@ -129,7 +160,7 @@ export async function getProjetos() {
       servicoCor: servico?.cor ?? '#007AFF',
       titulo: p.titulo,
       descricao: p.descricao,
-      status: p.status as StatusProjeto,
+      status: statusNoQuadro(p.status),
       valorTotalCentavos: p.valorTotalCentavos,
       dataInicio: p.dataInicio,
       prazoEntrega: p.prazoEntrega,
@@ -179,18 +210,7 @@ export async function getProjetos() {
     colunas,
     pipelinePonderadoCentavos,
     totalEmAbertoCentavos,
-    clientes: listaClientes
-      .filter((c) => !c.arquivado)
-      .map((c) => ({ id: c.id, nome: c.nome })),
-    servicos: listaServicos
-      .filter((s) => s.ativo)
-      .map((s) => ({
-        id: s.id,
-        nome: s.nome,
-        precoBaseCentavos: s.precoBaseCentavos,
-        prazoMedioDias: s.prazoMedioDias,
-        revisoesIncluidas: s.revisoesIncluidas,
-      })),
+    ...opcoesDeProjeto(listaClientes, listaServicos),
   };
 }
 
@@ -246,7 +266,7 @@ export async function getProjetoById(id: string) {
   );
 
   return {
-    projeto,
+    projeto: { ...projeto, status: statusNoQuadro(projeto.status) },
     cliente,
     servico,
     recebimentos: todosRecebimentos,

@@ -39,7 +39,7 @@ export async function criarProjeto(input: NovoProjetoInput) {
       servicoId: dados.servicoId,
       titulo: dados.titulo,
       descricao: dados.descricao,
-      status: 'lead',
+      status: 'em_andamento',
       valorTotalCentavos: dados.valorTotalCentavos,
       dataInicio: dados.dataInicio,
       prazoEntrega: dados.prazoEntrega,

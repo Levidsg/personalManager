@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { AppShell } from '@/components/shell/app-shell';
 import { getPendencias } from '@/features/pendencias/queries';
+import { getIdentidade } from '@/features/identidade/queries';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -12,19 +13,22 @@ const inter = Inter({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  title: 'Controle',
-  description: 'Controle financeiro pessoal e estúdio freelancer.',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Controle',
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { nomeApp } = await getIdentidade();
+  return {
+    title: nomeApp,
+    description: 'Controle financeiro pessoal e estúdio freelancer.',
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'black-translucent',
+      title: nomeApp,
+    },
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -62,7 +66,9 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="antialiased">
-        <AppShell pendencias={pendencias}>{children}</AppShell>
+        <AppShell pendencias={pendencias} identidade={getIdentidade()}>
+          {children}
+        </AppShell>
       </body>
     </html>
   );

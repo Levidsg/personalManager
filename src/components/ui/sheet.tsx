@@ -52,7 +52,8 @@ export function SheetContent({
       <Drawer.Content
         className={cn(
           'fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-sheet bg-sheet shadow-sheet outline-none overflow-hidden',
-          'max-h-[92dvh] transition-transform duration-300 ease-sheet',
+          // Movimento de abrir/fechar vem do vaul (celular) e de globals.css (desktop).
+          'max-h-[92dvh]',
           'lg:inset-x-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:w-full lg:max-w-lg lg:max-h-[85vh] lg:rounded-sheet lg:border lg:border-separator lg:after:hidden',
           altura === 'completa' ? 'h-[92dvh] lg:h-[85vh]' : 'h-auto lg:h-fit',
           className,
@@ -90,7 +91,7 @@ export function SheetContent({
 
         {/* Rodapé fixo para ações */}
         {rodape && (
-          <div className="border-t border-separator bg-sheet px-5 py-3 pb-safe">
+          <div className="border-t border-separator bg-sheet px-5 pt-3 pb-[max(0.75rem,var(--safe-bottom))]">
             {rodape}
           </div>
         )}

@@ -11,7 +11,6 @@ import {
   contribuicaoPagamentos,
   dividas,
   ID_CONFIGURACOES_UNICA,
-  investimentos,
   lancamentos,
   projetos,
   recebimentos,
@@ -19,7 +18,6 @@ import {
 import {
   dataNoMes,
   hoje,
-  intervaloDeDatas,
   mesDe,
   primeiroDia,
   somarDias,
@@ -28,27 +26,12 @@ import {
 } from '@/lib/dates';
 import {
   assinaturaIncideNoMes,
-  calcularPipelinePonderado,
-  calcularReservaMeses,
   calcularResumoMes,
-  converterParaMensal,
   type AssinaturaCalculo,
   type ContribuicaoPagamentoCalculo,
   type LancamentoCalculo,
-  type ProjetoPipeline,
 } from '@/lib/finance';
 import { somar, type Centavos } from '@/lib/money';
-
-export interface DiaFluxo {
-  data: string; // YYYY-MM-DD
-  diaNumero: number;
-  entradasCentavos: Centavos;
-  saidasCentavos: Centavos;
-  marcadores: {
-    tipo: 'entrega' | 'recebimento' | 'assinatura';
-    titulo: string;
-  }[];
-}
 
 export interface ItemAgenda {
   id: string;
@@ -82,7 +65,6 @@ export async function getDashboardData(
     todasAssinaturas,
     todosPagContribuicoes,
     todasDividas,
-    todosInvestimentos,
     todosProjetos,
     todosClientes,
     todosRecebimentos,
@@ -101,7 +83,6 @@ export async function getDashboardData(
     db.select().from(assinaturas),
     db.select().from(contribuicaoPagamentos),
     db.select().from(dividas),
-    db.select().from(investimentos),
     db.select().from(projetos).orderBy(asc(projetos.prazoEntrega)),
     db.select().from(clientes),
     db.select().from(recebimentos),
@@ -226,85 +207,8 @@ export async function getDashboardData(
     };
   };
 
-  // 9.2 Elemento de assinatura: "Fluxo do mês"
-  const primeiroDiaMes = primeiroDia(competencia);
-  const ultimoDiaMes = ultimoDia(competencia);
-  const diasDoMes = intervaloDeDatas(primeiroDiaMes, ultimoDiaMes);
-
   const clienteMap = new Map(todosClientes.map((c) => [c.id, c.nome]));
   const projetoMap = new Map(todosProjetos.map((p) => [p.id, p]));
-
-  const fluxoDoMes: DiaFluxo[] = diasDoMes.map((diaStr) => {
-    const diaNum = Number(diaStr.slice(8, 10));
-
-    // Lançamentos do dia
-    const lancsDia = todosLancamentos.filter((l) => l.data === diaStr);
-    const lancsConsiderados =
-      visao === 'freela' ? lancsDia.filter((l) => l.trabalho) : lancsDia;
-
-    // Assinaturas cujo dia de vencimento é este dia e já foram debitadas (dia <= hoje)
-    const assinaturasDebitadasNoDia =
-      diaStr <= dataHoje
-        ? assinaturasCalc.filter(
-            (ass) =>
-              assinaturaIncideNoMes(ass, competencia) &&
-              dataNoMes(competencia, ass.diaVencimento) === diaStr &&
-              (visao === 'tudo' || ass.trabalho),
-          )
-        : [];
-
-    const entradasCentavos = somar(
-      lancsConsiderados.filter((l) => l.tipo === 'receita').map((l) => l.valorCentavos),
-    );
-    const saidasCentavos = somar([
-      ...lancsConsiderados
-        .filter((l) => l.tipo === 'despesa' && !l.investimentoId)
-        .map((l) => l.valorCentavos),
-      ...assinaturasDebitadasNoDia.map((ass) => ass.valorCentavos),
-    ]);
-
-    // Marcadores de entregas de projetos e vencimentos
-    const marcadores: DiaFluxo['marcadores'] = [];
-
-    for (const proj of todosProjetos) {
-      if (proj.prazoEntrega === diaStr && !['concluido', 'cancelado'].includes(proj.status)) {
-        marcadores.push({
-          tipo: 'entrega',
-          titulo: `Entrega: ${proj.titulo}`,
-        });
-      }
-    }
-
-    for (const rec of todosRecebimentos) {
-      if (rec.vencimento === diaStr && !rec.recebidoEm) {
-        marcadores.push({
-          tipo: 'recebimento',
-          titulo: `A receber: ${rec.descricao}`,
-        });
-      }
-    }
-
-    for (const ass of todasAssinaturas) {
-      if (
-        assinaturaIncideNoMes(ass, competencia) &&
-        dataNoMes(competencia, ass.diaVencimento) === diaStr &&
-        (visao === 'tudo' || ass.trabalho)
-      ) {
-        marcadores.push({
-          tipo: 'assinatura',
-          titulo: `Assinatura: ${ass.nome}`,
-        });
-      }
-    }
-
-    return {
-      data: diaStr,
-      diaNumero: diaNum,
-      entradasCentavos,
-      saidasCentavos,
-      marcadores,
-    };
-  });
 
   // 9.3 Próximos 14 dias
   const dataLimite14 = somarDias(dataHoje, 14);
@@ -391,34 +295,6 @@ export async function getDashboardData(
 
   // Ordena agenda cronologicamente
   agenda.sort((a, b) => a.data.localeCompare(b.data));
-
-  // 9.3 Previsão Próximos 3 Meses + Patrimônio & Reserva (§9.3, P1)
-  const pipelineProjetos: ProjetoPipeline[] = todosProjetos.map((p) => ({
-    id: p.id,
-    status: p.status,
-    valorTotalCentavos: p.valorTotalCentavos,
-  }));
-  const pipelinePonderado = calcularPipelinePonderado(pipelineProjetos);
-
-  // Parcelas a vencer nos próximos 3 meses
-  const limite3Meses = somarMeses(competencia, 3);
-  const parcelasProximos3Meses = todosRecebimentos.filter(
-    (r) => !r.recebidoEm && r.vencimento >= dataHoje && r.vencimento <= ultimoDia(limite3Meses),
-  );
-  const totalParcelas3Meses = somar(parcelasProximos3Meses.map((r) => r.valorCentavos));
-
-  // Custo de assinaturas nos 3 meses
-  const custoAssinaturasMensal = somar(
-    todasAssinaturas
-      .filter((a) => a.ativa && (visao === 'tudo' || a.trabalho))
-      .map((a) => converterParaMensal(a.valorCentavos, a.periodicidade)),
-  );
-  const custoAssinaturas3Meses = custoAssinaturasMensal * 3;
-
-  // Patrimônio total
-  const patrimonioTotal = somar(todosInvestimentos.map((i) => i.saldoCentavos));
-  const despesaMedia = resumoGeralAtual.despesasTotais > 0 ? resumoGeralAtual.despesasTotais : 400000;
-  const reservaMeses = calcularReservaMeses(patrimonioTotal, despesaMedia);
 
   // 9.3 Despesas por Categoria (Tudo)
   const categoriaMap = new Map(todasCategorias.map((c) => [c.id, c]));
@@ -526,15 +402,7 @@ export async function getDashboardData(
         },
       },
     },
-    fluxoDoMes,
     agenda,
-    previsao: {
-      totalParcelas3Meses,
-      pipelinePonderado,
-      custoAssinaturas3Meses,
-      patrimonioTotal,
-      reservaMeses,
-    },
     despesasPorCategoria,
   };
 }

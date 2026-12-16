@@ -1,49 +1,45 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import type { ColunaKanban, ProjetoComRelacoes } from '../queries';
-import type { Centavos } from '@/lib/money';
+import type { OpcoesDeProjeto, ProjetoComRelacoes } from '../queries';
 import { ProjetosKanban } from './projetos-kanban';
 import { ProjetosLista } from './projetos-lista';
 
-type ModoVisao = 'lista' | 'quadro';
+type ModoVisao = 'quadro' | 'lista';
 
 export function ProjetosView({
   projetos,
-  colunas,
-  pipelinePonderadoCentavos,
-  totalEmAbertoCentavos,
+  opcoes,
+  acao,
 }: {
   projetos: ProjetoComRelacoes[];
-  colunas: ColunaKanban[];
-  pipelinePonderadoCentavos: Centavos;
-  totalEmAbertoCentavos: Centavos;
+  opcoes: OpcoesDeProjeto;
+  /** Ação principal da tela (ex.: "Novo projeto"), na mesma linha da troca de visão. */
+  acao?: ReactNode;
 }) {
-  const [modo, setModo] = useState<ModoVisao>('lista');
+  // O quadro é a visão principal; a lista fica como alternativa compacta.
+  const [modo, setModo] = useState<ModoVisao>('quadro');
 
   return (
     <div className="space-y-4">
-      {/* Controle Segmentado de Visão */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-3">
         <SegmentedControl
           itens={[
-            { valor: 'lista', rotulo: 'Lista' },
             { valor: 'quadro', rotulo: 'Quadro' },
+            { valor: 'lista', rotulo: 'Lista' },
           ]}
           valor={modo}
           onChange={(novo) => setModo(novo as ModoVisao)}
+          rotuloAcessivel="Visualização dos projetos"
         />
+        {acao}
       </div>
 
-      {modo === 'lista' ? (
-        <ProjetosLista projetos={projetos} />
+      {modo === 'quadro' ? (
+        <ProjetosKanban projetos={projetos} opcoes={opcoes} />
       ) : (
-        <ProjetosKanban
-          colunas={colunas}
-          pipelinePonderadoCentavos={pipelinePonderadoCentavos}
-          totalEmAbertoCentavos={totalEmAbertoCentavos}
-        />
+        <ProjetosLista projetos={projetos} />
       )}
     </div>
   );

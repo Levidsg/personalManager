@@ -8,9 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { formatarMes, somarMeses } from '@/lib/dates';
 import type { getDashboardData } from '../queries';
 import { IndicadoresFaixa } from './indicadores-faixa';
-import { FluxoDoMesChart } from './fluxo-do-mes-chart';
 import { ProximosDiasAgenda } from './proximos-dias-agenda';
-import { PrevisaoBloco } from './previsao-bloco';
 import { DespesasCategoriaBloco } from './despesas-categoria-bloco';
 
 type DashboardData = Awaited<ReturnType<typeof getDashboardData>>;
@@ -20,7 +18,6 @@ export function DashboardShell({ dados }: { dados: DashboardData }) {
 
   const [visao, setVisao] = useState<'tudo' | 'freela'>(dados.visao);
   const [comparar, setComparar] = useState(true);
-  const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null);
 
   const mesAnterior = somarMeses(dados.competencia, -1);
   const proximoMes = somarMeses(dados.competencia, 1);
@@ -36,6 +33,12 @@ export function DashboardShell({ dados }: { dados: DashboardData }) {
 
   return (
     <div className="space-y-6">
+      {dados.config.nomeUsuario && (
+        <h2 className="text-title1 font-bold tracking-tight text-label">
+          Olá, {dados.config.nomeUsuario}
+        </h2>
+      )}
+
       {/* Controles Globais do Topo (§9) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Controle Segmentado de Visão */}
@@ -99,28 +102,20 @@ export function DashboardShell({ dados }: { dados: DashboardData }) {
         dadosFreela={dados.indicadores.freela}
       />
 
-      {/* Grid Principal: Gráfico + Previsão à esquerda e Agenda ocupando a lateral à direita */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Área Principal (Esquerda - 7/8 colunas) */}
-        <div className="lg:col-span-7 xl:col-span-8 space-y-6">
-          {/* Elemento de Assinatura: Fluxo do Mês (§9.2) */}
-          <FluxoDoMesChart
-            dias={dados.fluxoDoMes}
-            diaSelecionado={diaSelecionado}
-            onSelecionarDia={setDiaSelecionado}
-          />
-
-          {/* Previsão dos Próximos 3 Meses */}
-          <PrevisaoBloco previsao={dados.previsao} />
-
-          {/* Despesas por Categoria (visível na visão Tudo) */}
-          {visao === 'tudo' && (
+      {/* Despesas por categoria + agenda dos próximos 14 dias */}
+      <div
+        className={
+          visao === 'tudo'
+            ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'
+            : 'grid grid-cols-1 gap-6'
+        }
+      >
+        {visao === 'tudo' && (
+          <div className="lg:col-span-7 xl:col-span-8">
             <DespesasCategoriaBloco itens={dados.despesasPorCategoria} />
-          )}
-        </div>
-
-        {/* Área Lateral (Direita - 5/4 colunas): Agenda Próximos 14 Dias */}
-        <div className="lg:col-span-5 xl:col-span-4 space-y-6">
+          </div>
+        )}
+        <div className={visao === 'tudo' ? 'lg:col-span-5 xl:col-span-4' : ''}>
           <ProximosDiasAgenda itens={dados.agenda} />
         </div>
       </div>

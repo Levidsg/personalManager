@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function Loading() {
   return (
     <div
-      className="space-y-6 animate-pulse select-none"
+      className="space-y-6 select-none animate-carregando"
       aria-busy="true"
       aria-label="Carregando página..."
     >

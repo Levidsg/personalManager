@@ -69,7 +69,7 @@ export function MetaProgressoCard({ meta }: { meta: DadosMeta }) {
 
             <div>
               <span className="text-caption2 font-semibold uppercase tracking-wider text-tertiary">
-                Meta de Faturamento do Mês (§8.6)
+                Meta do mês
               </span>
               <div className="flex items-baseline gap-2 mt-0.5">
                 <span className="text-xl font-bold text-label tabular-nums">
