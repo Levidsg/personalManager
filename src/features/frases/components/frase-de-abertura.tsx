@@ -26,17 +26,21 @@ const vistaAoCarregar = (() => {
 
 const semAssinatura = () => () => {};
 
-/** Rosácea de linhas finas, como a estampa de segurança de uma cédula. */
+/** Elipse como <path> para que `pathLength` funcione em todos os navegadores (desenho do traço). */
+const ELIPSE = 'M -96 0 A 96 38 0 1 0 96 0 A 96 38 0 1 0 -96 0';
+const CIRCULO = (r: number) => `M ${-r} 0 A ${r} ${r} 0 1 0 ${r} 0 A ${r} ${r} 0 1 0 ${-r} 0`;
+
+/** Rosácea de linhas finas e abstratas; na abertura, cada linha se desenha. */
 function Roseta({ className }: { className?: string }) {
   const elipses = Array.from({ length: 36 }, (_, i) => i * 5);
   return (
     <svg viewBox="-100 -100 200 200" aria-hidden="true" className={className}>
       <g fill="none" stroke="currentColor" strokeWidth="0.35">
         {elipses.map((graus) => (
-          <ellipse key={graus} rx="96" ry="38" transform={`rotate(${graus})`} />
+          <path key={graus} className="roseta-linha" d={ELIPSE} pathLength={1} transform={`rotate(${graus})`} />
         ))}
         {[30, 52, 74].map((r) => (
-          <circle key={r} r={r} strokeWidth="0.25" />
+          <path key={r} className="roseta-linha" d={CIRCULO(r)} pathLength={1} strokeWidth="0.25" />
         ))}
       </g>
     </svg>
@@ -86,16 +90,34 @@ export function FraseDeAbertura({ indice }: { indice: number }) {
         });
       });
 
+      // Abertura em dois tempos: primeiro o nome do app enquanto as linhas se desenham,
+      // depois a frase. A frase começa escondida no HTML para não aparecer antes da hora.
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      let inicioFrase: number;
       if (reduzido) {
-        tl.from('.frase-conteudo', { autoAlpha: 0, duration: 0.3 });
+        inicioFrase = 0.9;
+        tl.from('.frase-intro', { autoAlpha: 0, duration: 0.3 })
+          .to('.frase-intro', { autoAlpha: 0, duration: 0.25 }, 0.7)
+          .set('.frase-quadro', { autoAlpha: 1 }, inicioFrase)
+          .from('.frase-quadro', { autoAlpha: 0, duration: 0.3 }, inicioFrase);
       } else {
-        tl.from('.frase-roseta', { autoAlpha: 0, scale: 0.92, rotate: -8, duration: 1.6, ease: 'power2.out' }, 0)
-          .from('.frase-aspas', { autoAlpha: 0, y: 16, duration: 0.6 }, 0.1)
-          .from('.frase-palavra', { autoAlpha: 0, y: '0.45em', duration: 0.7, stagger: 0.045 }, 0.2)
+        inicioFrase = 1.45;
+        tl.from('.frase-roseta', { autoAlpha: 0, scale: 0.92, rotate: -8, duration: 1.8, ease: 'power2.out' }, 0)
+          .fromTo(
+            '.roseta-linha',
+            { strokeDasharray: 1, strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 1.3, stagger: { each: 0.012, from: 'random' }, ease: 'power2.inOut' },
+            0,
+          )
+          .from('.frase-monograma', { autoAlpha: 0, scale: 0.6, rotate: -12, duration: 0.7, ease: 'back.out(1.8)' }, 0.1)
+          .from('.frase-nome', { autoAlpha: 0, y: 14, duration: 0.6 }, 0.3)
+          .to('.frase-intro', { autoAlpha: 0, y: -24, scale: 0.96, duration: 0.4, ease: 'power2.in' }, 1.15)
+          .set('.frase-quadro', { autoAlpha: 1 }, inicioFrase)
+          .from('.frase-aspas', { autoAlpha: 0, y: 16, duration: 0.6 }, inicioFrase)
+          .from('.frase-palavra', { autoAlpha: 0, y: '0.45em', duration: 0.7, stagger: 0.045 }, inicioFrase + 0.1)
           .from('.frase-autor', { autoAlpha: 0, x: -12, duration: 0.6 }, '-=0.35')
           .from('.frase-rodape', { autoAlpha: 0, duration: 0.5 }, '<');
-        gsap.to('.frase-roseta', { rotate: 6, duration: duracao + 2, ease: 'none' });
+        gsap.to('.frase-roseta', { rotate: 6, duration: duracao + 4, ease: 'none' });
       }
 
       gsap.fromTo(
@@ -105,7 +127,7 @@ export function FraseDeAbertura({ indice }: { indice: number }) {
           scaleX: 1,
           duration: duracao,
           ease: 'none',
-          delay: reduzido ? 0 : 0.6,
+          delay: inicioFrase + (reduzido ? 0 : 0.6),
           onComplete: () => sair.current(),
         },
       );
@@ -136,7 +158,17 @@ export function FraseDeAbertura({ indice }: { indice: number }) {
       <Roseta className="frase-roseta pointer-events-none absolute -right-[38vmax] -top-[30vmax] size-[95vmax] text-accent opacity-[0.13]" />
       <Roseta className="pointer-events-none absolute -bottom-[40vmax] -left-[40vmax] size-[80vmax] text-gold opacity-[0.10]" />
 
-      <div className="frase-conteudo relative mx-auto flex w-full max-w-3xl flex-1 flex-col px-[max(1.75rem,var(--safe-left))] pt-[max(2rem,var(--safe-top))] pb-[max(1.75rem,var(--safe-bottom))]">
+      {/* Primeiro tempo: monograma e nome do app */}
+      <div aria-hidden="true" className="frase-intro pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4">
+        <span className="frase-monograma flex size-20 items-center justify-center rounded-[1.6rem] bg-accent-fill font-frase text-5xl font-semibold text-on-accent shadow-float">
+          <NomeApp inicial />
+        </span>
+        <span className="frase-nome font-frase text-4xl font-medium tracking-tight text-label">
+          <NomeApp />
+        </span>
+      </div>
+
+      <div className="frase-quadro invisible frase-conteudo relative mx-auto flex w-full max-w-3xl flex-1 flex-col px-[max(1.75rem,var(--safe-left))] pt-[max(2rem,var(--safe-top))] pb-[max(1.75rem,var(--safe-bottom))]">
         <div className="flex flex-1 flex-col justify-center">
           <span aria-hidden="true" className="frase-aspas -mb-6 block font-frase text-[7rem] leading-none text-gold sm:text-[9rem]">
             “

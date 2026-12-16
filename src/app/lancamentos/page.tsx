@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileUp } from 'lucide-react';
 import Link from 'next/link';
 import { getCategorias } from '@/features/categorias/queries';
 import { getInvestimentos } from '@/features/investimentos/queries';
@@ -60,6 +60,15 @@ export default async function LancamentosPage({ searchParams }: LancamentosPageP
               <ChevronRight className="size-4" />
             </Link>
           </div>
+
+          <Link
+            href="/lancamentos/importar"
+            className="inline-flex h-11 items-center gap-2 rounded-control bg-fill px-3 text-subhead font-semibold text-accent active:bg-fill-2 lg:h-8 lg:text-footnote"
+          >
+            <FileUp className="size-4" />
+            <span className="hidden sm:inline">Importar extrato</span>
+            <span className="sr-only sm:hidden">Importar extrato</span>
+          </Link>
 
           {/* Trigger do Sheet de Novo Lançamento */}
           <NovoLancamentoSheet
