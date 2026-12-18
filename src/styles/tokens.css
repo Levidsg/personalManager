@@ -30,6 +30,8 @@
   --positive: light-dark(#1f7a3a, #30d158);
   --negative: light-dark(#c4161c, #ff6b63);
   --warning: light-dark(#8f5200, #ffb340);
+  /* Dourado da frase de abertura */
+  --gold: light-dark(#8c6200, #e3b341);
 
   /* Linhas e preenchimentos neutros */
   --separator: light-dark(rgba(60, 60, 67, 0.12), rgba(255, 255, 255, 0.09));

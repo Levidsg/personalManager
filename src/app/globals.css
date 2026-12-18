@@ -43,6 +43,7 @@
   --color-positive: var(--positive);
   --color-negative: var(--negative);
   --color-warning: var(--warning);
+  --color-gold: var(--gold);
 
   /* Cores auxiliares usadas nos componentes */
   --color-emerald-400: #30d158;
@@ -71,6 +72,8 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', var(--font-inter),
     system-ui, sans-serif;
+  /* Serifada de gravura, só na frase de abertura */
+  --font-frase: var(--font-cormorant), 'Iowan Old Style', Georgia, serif;
 
   --radius-xs: 0.375rem;
   --radius-control: 0.5rem;
@@ -545,3 +548,7 @@ html[data-privacidade='on'] [data-sensivel]:not([data-mascarado])::after {
   }
 }
 
+/* Frase de abertura já vista nesta sessão: some antes mesmo da hidratação. */
+html[data-frase-vista] [data-frase-abertura] {
+  display: none;
+}

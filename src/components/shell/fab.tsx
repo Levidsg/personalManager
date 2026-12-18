@@ -1,7 +1,8 @@
 'use client';
 
-import { Plus, ArrowDownLeft, FolderPlus, DollarSign, UserPlus } from 'lucide-react';
+import { Plus, ArrowDownLeft, FileUp, FolderPlus, DollarSign, UserPlus } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +16,9 @@ import {
  * - Vidro líquido funcional (`material`) com sombra flutuante.
  */
 export function Fab() {
+  const pathname = usePathname();
+  // Na importação, a barra de confirmação ocupa esse canto.
+  if (pathname.startsWith('/lancamentos/importar')) return null;
   return (
     <div className="fixed right-4 bottom-[calc(var(--tabbar-h)+var(--safe-bottom)+0.75rem)] z-40 lg:hidden no-print print:hidden">
       <DropdownMenu>
@@ -32,6 +36,12 @@ export function Fab() {
             <Link href="/lancamentos?novo=1" className="flex items-center gap-2">
               <ArrowDownLeft className="size-4 text-label-2" strokeWidth={1.75} />
               <span>Novo lançamento</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/lancamentos/importar" className="flex items-center gap-2">
+              <FileUp className="size-4 text-label-2" strokeWidth={1.75} />
+              <span>Importar extrato</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>

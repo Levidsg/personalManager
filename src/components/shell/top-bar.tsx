@@ -35,6 +35,7 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
     if (pathname.startsWith('/freela')) return 'Horas e meta';
     if (pathname.startsWith('/financas')) return 'Finanças';
     if (pathname.startsWith('/ajustes')) return 'Ajustes';
+    if (pathname.startsWith('/lancamentos/importar')) return 'Importar extrato';
     if (pathname.startsWith('/lancamentos')) return 'Lançamentos';
     if (pathname.startsWith('/investimentos')) return 'Investimentos';
     if (pathname.startsWith('/assinaturas')) return 'Assinaturas';
