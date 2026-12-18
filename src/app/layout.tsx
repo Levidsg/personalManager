@@ -1,15 +1,29 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Cormorant_Garamond, Inter } from 'next/font/google';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { AppShell } from '@/components/shell/app-shell';
 import { getPendencias } from '@/features/pendencias/queries';
 import { getIdentidade } from '@/features/identidade/queries';
+import { sortearIndice } from '@/features/frases/frases';
+
+// Roda antes da hidratação: se a frase já apareceu nesta sessão, esconde o HTML dela
+// de imediato (sem piscar numa recarga).
+const SCRIPT_FRASE_VISTA =
+  "try{if(sessionStorage.getItem('frase_vista')==='1')document.documentElement.setAttribute('data-frase-vista','')}catch(e){}";
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
+  display: 'swap',
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
   display: 'swap',
 });
 
@@ -52,6 +66,9 @@ export default async function RootLayout({
       ? aparenciaCookie
       : undefined;
 
+  const ultimaFrase = Number(cookieStore.get('ultima_frase')?.value);
+  const indiceFrase = sortearIndice(Number.isInteger(ultimaFrase) ? ultimaFrase : null);
+
   // Não aguarda: o ponto/aviso de pendências carrega em paralelo, sem segurar a página.
   const pendencias = getPendencias().catch((erro: unknown) => {
     console.error('[pendencias]', erro);
@@ -61,12 +78,13 @@ export default async function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={inter.variable}
+      className={`${inter.variable} ${cormorant.variable}`}
       data-aparencia={aparencia}
       suppressHydrationWarning
     >
       <body className="antialiased">
-        <AppShell pendencias={pendencias} identidade={getIdentidade()}>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_FRASE_VISTA }} />
+        <AppShell pendencias={pendencias} identidade={getIdentidade()} indiceFrase={indiceFrase}>
           {children}
         </AppShell>
       </body>

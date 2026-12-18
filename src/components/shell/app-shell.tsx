@@ -3,6 +3,7 @@
 import { type ReactNode, useSyncExternalStore } from 'react';
 import { cn } from '@/lib/cn';
 import { IdentidadeProvider } from '@/features/identidade/components/identidade';
+import { FraseDeAbertura } from '@/features/frases/components/frase-de-abertura';
 import type { Identidade } from '@/features/identidade/tipos';
 import { Sidebar } from '@/components/shell/sidebar';
 import { TopBar } from '@/components/shell/top-bar';
@@ -39,9 +40,11 @@ export interface AppShellProps {
   children: ReactNode;
   pendencias: Promise<Pendencia[]>;
   identidade: Promise<Identidade>;
+  /** Frase sorteada no servidor para a tela de abertura. */
+  indiceFrase: number;
 }
 
-export function AppShell({ children, pendencias, identidade }: AppShellProps) {
+export function AppShell({ children, pendencias, identidade, indiceFrase }: AppShellProps) {
   const sidebarRecolhida = useSyncExternalStore(
     subscribeSidebar,
     getSidebarSnapshot,
@@ -90,6 +93,9 @@ export function AppShell({ children, pendencias, identidade }: AppShellProps) {
 
       {/* Paleta de comandos (⌘K) */}
       <CommandPalette />
+
+      {/* Frase em tela cheia ao abrir o app */}
+      <FraseDeAbertura indice={indiceFrase} />
     </div>
     </PendenciasProvider>
     </IdentidadeProvider>
