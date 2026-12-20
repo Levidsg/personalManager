@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { cn } from '@/lib/cn';
 import { ROTAS_DO_HUB, type Pendencia } from '../tipos';
+import { plural } from '@/lib/plural';
 
 const CHAVE_STORAGE = 'controle_pendencias_dispensadas';
 const EVENTO = 'controle_pendencias_change';
@@ -87,7 +88,7 @@ function PontoInterno({ rota, className }: { rota: string; className?: string })
   return (
     <span
       role="status"
-      aria-label={`${itens.length} pendência(s)`}
+      aria-label={`${plural(itens.length, 'pendência', 'pendências')}`}
       className={cn('block size-2 shrink-0 rounded-full bg-orange-500', className)}
     />
   );

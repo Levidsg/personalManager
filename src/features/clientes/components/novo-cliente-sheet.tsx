@@ -35,7 +35,7 @@ export function NovoClienteSheet() {
         observacoes: observacoes.trim() || null,
         arquivado: false,
       });
-      toast.sucesso('Cliente cadastrado com sucesso!');
+      toast.sucesso('Cliente cadastrado');
       setAberto(false);
       setNome('');
       setEmpresa('');
@@ -59,7 +59,7 @@ export function NovoClienteSheet() {
         </Button>
       </SheetTrigger>
       <SheetContent
-        titulo="Novo Cliente"
+        titulo="Novo cliente"
         descricao="Cadastre uma pessoa ou empresa para vincular projetos e recebimentos"
       >
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -145,7 +145,7 @@ export function NovoClienteSheet() {
           </div>
 
           <Button type="submit" disabled={salvando} className="w-full mt-3">
-            {salvando ? 'Salvando...' : 'Cadastrar Cliente'}
+            {salvando ? 'Salvando...' : 'Cadastrar cliente'}
           </Button>
         </form>
       </SheetContent>

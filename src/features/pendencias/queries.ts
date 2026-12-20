@@ -5,6 +5,7 @@ import { projetos, recebimentos } from '@/db/schema';
 import { diferencaEmDias, hoje } from '@/lib/dates';
 import { formatarMoeda } from '@/lib/money';
 import type { Pendencia } from './tipos';
+import { plural } from '@/lib/plural';
 
 /**
  * Pendências exibidas como ponto laranja no menu e aviso (com X) na página da aba.
@@ -29,7 +30,7 @@ export async function getPendencias(): Promise<Pendencia[]> {
       pendencias.push({
         id: `rec-${rec.id}`,
         rota: '/recebimentos',
-        texto: `Recebimento atrasado há ${dias} dia(s): ${rec.descricao} (${
+        texto: `Recebimento atrasado há ${plural(dias, 'dia', 'dias')}: ${rec.descricao} (${
           proj?.titulo ?? 'Projeto'
         }) — ${formatarMoeda(rec.valorCentavos)}`,
         link: '/recebimentos',
@@ -48,7 +49,7 @@ export async function getPendencias(): Promise<Pendencia[]> {
       pendencias.push({
         id: `proj-${proj.id}`,
         rota: '/projetos',
-        texto: `Entrega atrasada há ${dias} dia(s): ${proj.titulo}`,
+        texto: `Entrega atrasada há ${plural(dias, 'dia', 'dias')}: ${proj.titulo}`,
         link: `/projetos/${proj.id}`,
       });
     }

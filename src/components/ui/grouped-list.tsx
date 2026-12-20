@@ -15,7 +15,7 @@ export function InsetGroup({ titulo, rodape, children, className, ...props }: In
   return (
     <div className={cn('w-full', className)} {...props}>
       {titulo && (
-        <div className="px-4 pb-1.5 text-caption font-medium uppercase tracking-wider text-label-2">
+        <div className="px-4 pb-1.5 text-caption font-medium text-label-2">
           {titulo}
         </div>
       )}

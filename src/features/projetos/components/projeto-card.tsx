@@ -140,7 +140,7 @@ export const ProjetoCard = forwardRef<HTMLDivElement, ProjetoCardProps>(function
       <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2">
         <div>
           <span className="text-caption2 text-tertiary block">Valor total</span>
-          <span className="text-callout font-bold text-label tabular-nums">
+          <span className="text-callout font-semibold text-label tabular-nums">
             {formatarMoeda(projeto.valorTotalCentavos)}
           </span>
         </div>

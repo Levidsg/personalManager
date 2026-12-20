@@ -14,7 +14,7 @@ export function ModuloInativoCard() {
     startTransition(async () => {
       try {
         await alternarModuloContribuicao(true);
-        toast.sucesso('Módulo de Contribuição Familiar ativado!');
+        toast.sucesso('Módulo de contribuição familiar ativado');
       } catch {
         toast.erro('Não foi possível ativar o módulo.');
       }
@@ -28,7 +28,7 @@ export function ModuloInativoCard() {
       </div>
 
       <div className="space-y-1.5">
-        <h3 className="text-title3 font-bold text-label">
+        <h3 className="text-title3 font-semibold text-label">
           Módulo de Contribuição Familiar & Dízimo
         </h3>
         <p className="text-footnote text-secondary leading-relaxed">
@@ -39,7 +39,7 @@ export function ModuloInativoCard() {
 
       <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
         <Button onClick={handleAtivar} disabled={salvando} className="w-full sm:w-auto">
-          {salvando ? 'Ativando...' : 'Ativar Módulo Agora'}
+          {salvando ? 'Ativando...' : 'Ativar módulo agora'}
         </Button>
         <FolhaEducativaSheet />
       </div>

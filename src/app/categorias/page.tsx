@@ -9,7 +9,7 @@ export default async function CategoriasPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-title1 font-bold tracking-tight text-label">Categorias</h2>
+          <h2 className="text-title1 font-semibold tracking-tight text-label">Categorias</h2>
           <p className="text-subhead text-label-2 mt-1">
             Classificação por natureza fixa ou variável e padrões de trabalho.
           </p>

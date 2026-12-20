@@ -11,6 +11,7 @@ import {
 } from '@/lib/finance';
 import { somar, type Centavos } from '@/lib/money';
 import { COLUNAS_KANBAN, statusNoQuadro, type StatusDoQuadro } from './schema';
+import { plural } from '@/lib/plural';
 
 export interface ProjetoComRelacoes {
   id: string;
@@ -140,7 +141,7 @@ export async function getProjetos() {
     } else if (p.status === 'cancelado') {
       prazoRotulo = 'Cancelado';
     } else if (diasParaPrazo < 0) {
-      prazoRotulo = `Atrasado há ${Math.abs(diasParaPrazo)} dia(s)`;
+      prazoRotulo = `Atrasado há ${plural(Math.abs(diasParaPrazo), 'dia', 'dias')}`;
     } else if (diasParaPrazo === 0) {
       prazoRotulo = 'Entrega hoje';
     } else if (diasParaPrazo === 1) {

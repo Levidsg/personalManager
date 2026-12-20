@@ -37,9 +37,9 @@ export function DividaCard({ divida }: { divida: DividaItem }) {
       });
 
       if (res.quitada) {
-        toast.sucesso(`Dívida quitada com sucesso! Parabéns.`);
+        toast.sucesso(`Dívida quitada`);
       } else {
-        toast.sucesso(`Amortização de ${formatarMoeda(valorAmortizacao)} registrada!`);
+        toast.sucesso(`Amortização de ${formatarMoeda(valorAmortizacao)} registrada`);
       }
       setSheetAmortizarAberto(false);
     } catch {
@@ -70,7 +70,7 @@ export function DividaCard({ divida }: { divida: DividaItem }) {
 
   const statusLabels = {
     ativa: 'Ativa',
-    parcial: 'Parcialmente Paga',
+    parcial: 'Parcialmente paga',
     quitada: 'Quitada',
   };
 
@@ -83,7 +83,7 @@ export function DividaCard({ divida }: { divida: DividaItem }) {
             <div className="flex items-center gap-2 flex-wrap">
               <h4 className="text-subhead font-semibold text-label truncate">{divida.pessoa}</h4>
               <span
-                className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
+                className={`inline-block px-2 py-0.5 rounded-md text-caption2 font-semibold border ${
                   statusStyles[divida.status]
                 }`}
               >
@@ -97,7 +97,7 @@ export function DividaCard({ divida }: { divida: DividaItem }) {
             type="button"
             onClick={handleExcluir}
             disabled={excluindo}
-            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-all cursor-pointer shrink-0"
+            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer shrink-0"
             title="Excluir"
             aria-label="Excluir dívida"
           >
@@ -110,7 +110,7 @@ export function DividaCard({ divida }: { divida: DividaItem }) {
           <div className="flex items-baseline justify-between">
             <div>
               <span className="text-caption2 text-tertiary block">Saldo restante</span>
-              <span className="text-xl font-bold text-label tabular-nums">
+              <span className="text-xl font-semibold text-label tabular-nums">
                 {formatarMoeda(divida.saldoRestanteCentavos)}
               </span>
             </div>
@@ -125,7 +125,7 @@ export function DividaCard({ divida }: { divida: DividaItem }) {
           {/* Barra de Progresso da Quitação */}
           <div className="h-2 w-full rounded-full bg-card-secondary overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all duration-300 ${
+              className={`h-full rounded-full transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300 ${
                 divida.quitada ? 'bg-emerald-500' : 'bg-accent'
               }`}
               style={{ width: `${divida.percentualPago}%` }}
@@ -203,7 +203,7 @@ export function DividaCard({ divida }: { divida: DividaItem }) {
                 value={valorAmortizacao}
                 onChange={setValorAmortizacao}
                 autoFocus
-                className="w-full text-2xl font-bold"
+                className="w-full text-2xl font-semibold"
               />
             </div>
 
@@ -225,7 +225,7 @@ export function DividaCard({ divida }: { divida: DividaItem }) {
             </p>
 
             <Button type="submit" disabled={salvando} className="w-full mt-3">
-              {salvando ? 'Salvando...' : 'Confirmar Amortização'}
+              {salvando ? 'Salvando...' : 'Confirmar amortização'}
             </Button>
           </form>
         </SheetContent>

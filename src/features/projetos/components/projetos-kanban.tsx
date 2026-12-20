@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useOptimistic, useRef, useState, useTransition } from 'react';
+import { Moeda } from '@/components/ui/moeda';
 import {
   DndContext,
   DragOverlay,
@@ -27,6 +28,7 @@ import type { OpcoesDeProjeto, ProjetoComRelacoes } from '../queries';
 import { COLUNAS_KANBAN, tituloDoStatus, type StatusDoQuadro } from '../schema';
 import { ProjetoCard } from './projeto-card';
 import { EditarProjetoSheet, type ProjetoEditavel } from './editar-projeto-sheet';
+import { plural } from '@/lib/plural';
 
 gsap.registerPlugin(useGSAP);
 
@@ -116,7 +118,7 @@ function Coluna({
   return (
     <section
       ref={setNodeRef}
-      aria-label={`${titulo}: ${projetos.length} projeto(s)`}
+      aria-label={`${titulo}: ${plural(projetos.length, 'projeto', 'projetos')}`}
       className={cn(
         'flex w-[85vw] max-w-[340px] shrink-0 flex-col rounded-2xl border p-3 sm:w-[300px]',
         'transition-[background-color,border-color,box-shadow] duration-150',
@@ -128,8 +130,8 @@ function Coluna({
     >
       <header className="flex items-center justify-between border-b border-border/60 pb-3">
         <div className="flex items-center gap-2">
-          <h3 className="text-caption1 font-bold text-label">{titulo}</h3>
-          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-border/60 bg-card px-1 text-[11px] font-semibold text-secondary tabular-nums">
+          <h3 className="text-caption1 font-semibold text-label">{titulo}</h3>
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-border/60 bg-card px-1 text-caption2 font-semibold text-secondary tabular-nums">
             {projetos.length}
           </span>
         </div>
@@ -292,14 +294,14 @@ export function ProjetosKanban({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <span className="text-caption2 text-tertiary block">Em aberto</span>
-            <span className="text-title3 font-bold text-label tabular-nums">
-              {formatarMoeda(emAberto)}
+            <span className="text-title3 font-semibold text-label tabular-nums">
+              <Moeda centavos={emAberto} />
             </span>
           </div>
           <div className="text-right">
             <span className="text-caption2 text-tertiary block">A receber</span>
-            <span className="text-title3 font-bold text-accent tabular-nums">
-              {formatarMoeda(aReceber)}
+            <span className="text-title3 font-semibold text-accent tabular-nums">
+              <Moeda centavos={aReceber} />
             </span>
           </div>
         </div>
@@ -392,7 +394,7 @@ export function ProjetosKanban({
             className="w-full max-w-sm animate-pop space-y-4 rounded-2xl border border-border bg-card p-5 shadow-float"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="titulo-concluir" className="text-subhead font-bold text-label">
+            <h3 id="titulo-concluir" className="text-subhead font-semibold text-label">
               Concluir &quot;{concluirPendente.titulo}&quot;
             </h3>
             <p className="text-footnote leading-relaxed text-secondary">

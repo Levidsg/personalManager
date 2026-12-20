@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { Moeda } from '@/components/ui/moeda';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -17,6 +18,7 @@ import { formatarMoeda } from '@/lib/money';
 import { desfazerRecebimento, registrarRecebimento } from '../actions';
 import type { RecebimentoComDetalhes } from '../queries';
 import type { MetodoPagamentoRecebimento } from '../schema';
+import { plural } from '@/lib/plural';
 
 export function RecebimentoCard({
   recebimento,
@@ -75,7 +77,7 @@ export function RecebimentoCard({
       <div
         className={`group rounded-2xl bg-card border border-border p-4 shadow-xs space-y-3 transition-colors hover:border-accent/40 ${
           isPending ? 'opacity-50 pointer-events-none' : ''
-        } ${recebimento.estaAtrasado ? 'border-red-500/30 bg-red-500/5' : ''}`}
+        }`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -102,7 +104,7 @@ export function RecebimentoCard({
                   <CheckCircle2 className="size-3.5" />
                   Recebido em {formatarData(recebimento.recebidoEm)}
                   {recebimento.metodoPagamento && (
-                    <span className="text-[10px] uppercase font-semibold text-tertiary ml-1">
+                    <span className="text-caption2 font-semibold text-tertiary ml-1">
                       ({recebimento.metodoPagamento.replace('_', ' ')})
                     </span>
                   )}
@@ -110,7 +112,7 @@ export function RecebimentoCard({
               ) : recebimento.estaAtrasado ? (
                 <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 font-semibold">
                   <AlertCircle className="size-3.5" />
-                  Atrasado há {recebimento.diasAtraso} dia(s) (venceu{' '}
+                  Atrasado há {plural(recebimento.diasAtraso, 'dia', 'dias')} (venceu{' '}
                   {formatarData(recebimento.vencimento)})
                 </span>
               ) : (
@@ -124,8 +126,8 @@ export function RecebimentoCard({
 
           {/* Valor */}
           <div className="text-right shrink-0">
-            <span className="text-title3 font-bold text-label tabular-nums block">
-              {formatarMoeda(recebimento.valorCentavos)}
+            <span className="text-title3 font-semibold text-label tabular-nums block">
+              <Moeda centavos={recebimento.valorCentavos} />
             </span>
           </div>
         </div>
@@ -134,7 +136,7 @@ export function RecebimentoCard({
         <div className="pt-2 border-t border-border/40 flex items-center justify-between">
           <div className="text-caption2 text-tertiary">
             {recebimento.lancamentoId && (
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+              <span className="text-caption2 text-emerald-600 dark:text-emerald-400">
                 Lançamento gerado no caixa
               </span>
             )}
@@ -169,7 +171,7 @@ export function RecebimentoCard({
       {/* Sheet de Confirmação de Recebimento */}
       <Sheet open={sheetAberto} onOpenChange={setSheetAberto}>
         <SheetContent
-          titulo="Registrar Recebimento"
+          titulo="Registrar recebimento"
           descricao={`Confirme a entrada de ${formatarMoeda(
             recebimento.valorCentavos,
           )} referente a ${recebimento.descricao}.`}
@@ -199,15 +201,15 @@ export function RecebimentoCard({
                 className="w-full h-11 px-3.5 rounded-xl bg-card border border-border text-label text-body focus:outline-hidden focus:ring-2 focus:ring-accent/30"
               >
                 <option value="pix">PIX</option>
-                <option value="cartao_credito">Cartão de Crédito</option>
-                <option value="cartao_debito">Cartão de Débito</option>
+                <option value="cartao_credito">Cartão de crédito</option>
+                <option value="cartao_debito">Cartão de débito</option>
                 <option value="dinheiro">Dinheiro</option>
                 <option value="boleto">Boleto</option>
               </select>
             </div>
 
             <div className="p-3.5 rounded-xl bg-card-secondary text-caption2 text-secondary space-y-1">
-              <span className="font-semibold text-label block">Regra do Sistema:</span>
+              <span className="font-semibold text-label block">Regra do sistema:</span>
               <p>
                 Este valor entrará automaticamente no saldo do mês corrente sob a marca
                 &ldquo;Trabalho&rdquo; e gerará o lançamento correspondente.
@@ -229,7 +231,7 @@ export function RecebimentoCard({
                 onClick={handleConfirmarRecebimento}
                 disabled={isPending}
               >
-                {isPending ? 'Registrando...' : 'Confirmar Recebimento'}
+                {isPending ? 'Registrando...' : 'Confirmar recebimento'}
               </Button>
             </div>
           </div>

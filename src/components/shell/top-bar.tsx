@@ -59,7 +59,7 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
             </IconButton>
           </div>
         )}
-        <h1 className="text-headline font-bold tracking-tight text-label">{getTitulo()}</h1>
+        <h1 className="text-headline font-semibold tracking-tight text-label">{getTitulo()}</h1>
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2">

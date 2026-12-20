@@ -33,11 +33,7 @@ export function DashboardShell({ dados }: { dados: DashboardData }) {
 
   return (
     <div className="space-y-6">
-      {dados.config.nomeUsuario && (
-        <h2 className="text-title1 font-bold tracking-tight text-label">
-          Olá, {dados.config.nomeUsuario}
-        </h2>
-      )}
+      <h2 className="text-title1 font-semibold tracking-tight text-label">Resumo</h2>
 
       {/* Controles Globais do Topo (§9) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -67,7 +63,7 @@ export function DashboardShell({ dados }: { dados: DashboardData }) {
               <ChevronLeft className="size-4" />
             </button>
 
-            <span className="text-subhead font-semibold text-label px-2 capitalize min-w-[130px] text-center">
+            <span className="text-subhead font-semibold text-label px-2 inline-block first-letter:uppercase min-w-[130px] text-center">
               {formatarMes(dados.competencia)}
             </span>
 

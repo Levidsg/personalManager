@@ -194,7 +194,7 @@ export function NovoProjetoSheet({
         parcelas,
       });
 
-      toast.sucesso('Projeto criado com sucesso!');
+      toast.sucesso('Projeto criado');
       setAberto(false);
       setTitulo('');
       setDescricao('');
@@ -344,7 +344,7 @@ export function NovoProjetoSheet({
           <div className="pt-2 border-t border-border space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-caption1 font-bold text-label">Cronograma de Pagamento</h4>
+                <h4 className="text-caption1 font-semibold text-label">Cronograma de pagamento</h4>
                 <p className="text-caption2 text-tertiary">
                   Total das parcelas:{' '}
                   <span
@@ -432,7 +432,7 @@ export function NovoProjetoSheet({
                 className="w-full text-caption1 gap-1"
               >
                 <Plus className="size-3.5" />
-                <span>Adicionar Parcela</span>
+                <span>Adicionar parcela</span>
               </Button>
             </div>
           </div>
@@ -452,7 +452,7 @@ export function NovoProjetoSheet({
               variante="primario"
               disabled={salvando || !validacaoParcelas.valida}
             >
-              {salvando ? 'Criando...' : 'Criar Projeto'}
+              {salvando ? 'Criando...' : 'Criar projeto'}
             </Button>
           </div>
         </form>

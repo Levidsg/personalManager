@@ -44,7 +44,7 @@ export function AjustesForm({ initialConfig }: AjustesFormProps) {
           moduloContribuicaoAtivo: moduloContribuicao,
           contribuicaoBase,
         });
-        toast.sucesso('Configurações salvas com sucesso!');
+        toast.sucesso('Configurações salvas');
       } catch {
         toast.erro('Não foi possível salvar as configurações.');
       }
@@ -72,7 +72,7 @@ export function AjustesForm({ initialConfig }: AjustesFormProps) {
       </InsetGroup>
 
       {/* Identificação */}
-      <InsetGroup titulo="Identificação do App">
+      <InsetGroup titulo="Identificação do app">
         <div className="p-4 space-y-4">
           <div>
             <label htmlFor="nome-app" className="block text-subhead font-medium text-label-2 mb-1.5">
@@ -106,7 +106,7 @@ export function AjustesForm({ initialConfig }: AjustesFormProps) {
 
       {/* Parâmetros financeiros */}
       <InsetGroup
-        titulo="Finanças Pessoais"
+        titulo="Finanças pessoais"
         rodape="O salário base entra no cálculo de ganhos de todos os meses como valor de referência."
       >
         <div className="p-4 space-y-3">
@@ -116,12 +116,12 @@ export function AjustesForm({ initialConfig }: AjustesFormProps) {
           <CurrencyInput
             value={salarioBase}
             onChange={setSalarioBase}
-            className="w-full text-2xl font-bold"
+            className="w-full text-2xl font-semibold"
           />
         </div>
 
         <GroupRow
-          titulo="Módulo de Contribuição Familiar & Dízimo"
+          titulo="Módulo de contribuição familiar & dízimo"
           subtitulo="Calcula rateios automáticos sobre a base mensal"
           acao={
             <Switch
@@ -138,8 +138,8 @@ export function AjustesForm({ initialConfig }: AjustesFormProps) {
             </span>
             <SegmentedControl
               itens={[
-                { valor: 'lucro', rotulo: 'Lucro Líquido (Deduz custos de Freela)' },
-                { valor: 'bruta', rotulo: 'Faturamento Bruto' },
+                { valor: 'lucro', rotulo: 'Lucro líquido (deduz custos de Freela)' },
+                { valor: 'bruta', rotulo: 'Faturamento bruto' },
               ]}
               valor={contribuicaoBase}
               onChange={(v) => setContribuicaoBase(v as 'lucro' | 'bruta')}
@@ -149,7 +149,7 @@ export function AjustesForm({ initialConfig }: AjustesFormProps) {
       </InsetGroup>
 
       {/* Privacidade e segurança */}
-      <InsetGroup titulo="Privacidade & Segurança">
+      <InsetGroup titulo="Privacidade & segurança">
         <GroupRow
           icone={<Eye className="size-5 text-accent" strokeWidth={1.75} />}
           titulo="Ocultar valores monetários"
@@ -170,7 +170,7 @@ export function AjustesForm({ initialConfig }: AjustesFormProps) {
 
       {/* Exportação de Dados (§7.8, P1) */}
       <InsetGroup
-        titulo="Exportação & Backup"
+        titulo="Exportação & backup"
         rodape="Exporte seus dados a qualquer momento em formatos abertos e portáveis."
       >
         <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -206,7 +206,7 @@ export function AjustesForm({ initialConfig }: AjustesFormProps) {
           disabled={salvando}
           className="shadow-sm"
         >
-          {salvando ? 'Salvando alterações...' : 'Salvar Alterações'}
+          {salvando ? 'Salvando alterações...' : 'Salvar alterações'}
         </Button>
       </div>
     </div>

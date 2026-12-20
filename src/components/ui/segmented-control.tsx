@@ -60,7 +60,7 @@ export function SegmentedControl<T extends string = string>({
               }
             }}
             className={cn(
-              'relative flex h-full flex-1 items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-3 text-center transition-all duration-150',
+              'relative flex h-full flex-1 items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-3 text-center transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-150',
               ativo
                 ? 'bg-surface font-semibold text-label shadow-xs'
                 : 'text-label-2 hover:text-label active:opacity-70',

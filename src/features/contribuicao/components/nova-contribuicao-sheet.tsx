@@ -46,7 +46,7 @@ export function NovaContribuicaoSheet() {
         valorFixoCentavos: modelo === 'fixo' ? valorFixoCentavos : null,
         recorrente: true,
       });
-      toast.sucesso('Contribuição configurada com sucesso!');
+      toast.sucesso('Contribuição configurada');
       setAberto(false);
       setNome('');
       setPercentual('10');
@@ -67,7 +67,7 @@ export function NovaContribuicaoSheet() {
         </Button>
       </SheetTrigger>
       <SheetContent
-        titulo="Nova Contribuição / Dízimo"
+        titulo="Nova contribuição / dízimo"
         descricao="Configure uma alíquota ou valor fixo para cálculo mensal automático"
       >
         <form onSubmit={handleSubmit} noValidate className="space-y-4 py-2">
@@ -94,10 +94,10 @@ export function NovaContribuicaoSheet() {
               onChange={(e) => setIcone(e.target.value)}
               className="w-full rounded-xl bg-card border border-border px-3 py-2 text-subhead text-label focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer"
             >
-              <option value="heart">Coração (Apoio / Amor)</option>
-              <option value="sparkles">Dízimo (Fidelidade / Gratidão)</option>
-              <option value="wallet">Oferta / Repasse</option>
-              <option value="users">Família / Comunidade</option>
+              <option value="heart">Coração (apoio / amor)</option>
+              <option value="sparkles">Dízimo (fidelidade / gratidão)</option>
+              <option value="wallet">Oferta / repasse</option>
+              <option value="users">Família / comunidade</option>
             </select>
           </div>
 
@@ -108,7 +108,7 @@ export function NovaContribuicaoSheet() {
             <SegmentedControl
               itens={[
                 { valor: 'percentual', rotulo: 'Percentual (%)' },
-                { valor: 'fixo', rotulo: 'Valor Fixo (R$)' },
+                { valor: 'fixo', rotulo: 'Valor fixo (R$)' },
               ]}
               valor={modelo}
               onChange={(v) => setModelo(v as 'percentual' | 'fixo')}
@@ -144,13 +144,13 @@ export function NovaContribuicaoSheet() {
               <CurrencyInput
                 value={valorFixoCentavos}
                 onChange={setValorFixoCentavos}
-                className="w-full text-2xl font-bold"
+                className="w-full text-2xl font-semibold"
               />
             </div>
           )}
 
           <Button type="submit" disabled={salvando} className="w-full mt-3">
-            {salvando ? 'Salvando...' : 'Cadastrar Contribuição'}
+            {salvando ? 'Salvando...' : 'Cadastrar contribuição'}
           </Button>
         </form>
       </SheetContent>

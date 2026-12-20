@@ -18,7 +18,7 @@ interface ProjetoOpcao {
 
 export function NovoRecebimentoSheet({
   projetos,
-  rotuloBotao = 'Novo Recebimento',
+  rotuloBotao = 'Novo recebimento',
   projetoIdInicial,
   clienteIdInicial,
   variante = 'primario',
@@ -91,7 +91,7 @@ export function NovoRecebimentoSheet({
       </SheetTrigger>
 
       <SheetContent
-        titulo="Nova Parcela de Recebimento"
+        titulo="Nova parcela de recebimento"
         descricao="Adicione uma parcela de pagamento a um projeto ativo"
       >
         <form onSubmit={handleSubmit} className="space-y-4 py-2 pb-6">
@@ -166,7 +166,7 @@ export function NovoRecebimentoSheet({
               Cancelar
             </Button>
             <Button type="submit" variante="primario" disabled={salvando || !projetoId}>
-              {salvando ? 'Salvando...' : 'Adicionar Parcela'}
+              {salvando ? 'Salvando...' : 'Adicionar parcela'}
             </Button>
           </div>
         </form>

@@ -54,7 +54,7 @@ export function NovaCategoriaSheet() {
         </Button>
       </SheetTrigger>
       <SheetContent
-        titulo="Nova Categoria"
+        titulo="Nova categoria"
         descricao="Crie categorias fixas ou variáveis para organizar suas despesas."
         rodape={
           <Button
@@ -98,7 +98,7 @@ export function NovaCategoriaSheet() {
 
           <div className="flex items-center justify-between pt-2">
             <div>
-              <span className="block text-subhead font-medium text-label">Ícone e Cor</span>
+              <span className="block text-subhead font-medium text-label">Ícone e cor</span>
               <span className="text-footnote text-label-2">Identificação visual na lista</span>
             </div>
             <IconPicker

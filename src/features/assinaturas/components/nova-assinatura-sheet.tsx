@@ -62,7 +62,7 @@ export function NovaAssinaturaSheet() {
         ativa: true,
         trabalho,
       });
-      toast.sucesso('Assinatura cadastrada com sucesso!');
+      toast.sucesso('Assinatura cadastrada');
       setAberto(false);
       setNome('');
       setValorCentavos(0);
@@ -83,7 +83,7 @@ export function NovaAssinaturaSheet() {
         </Button>
       </SheetTrigger>
       <SheetContent
-        titulo="Nova Assinatura"
+        titulo="Nova assinatura"
         descricao="Escolha do catálogo ou personalize um serviço recorrente"
       >
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -100,7 +100,7 @@ export function NovaAssinaturaSheet() {
                     key={cat.chave}
                     type="button"
                     onClick={() => handleSelectServico(cat)}
-                    className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all cursor-pointer ${
+                    className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer ${
                       selecionado
                         ? 'border-accent bg-accent/10 shadow-xs'
                         : 'border-border bg-card hover:bg-card-secondary'
@@ -115,7 +115,7 @@ export function NovaAssinaturaSheet() {
                         strokeWidth: 2,
                       })}
                     </div>
-                    <span className="text-[10px] font-medium text-label truncate max-w-full">
+                    <span className="text-caption2 font-medium text-label truncate max-w-full">
                       {cat.nome.split(' ')[0]}
                     </span>
                   </button>
@@ -144,7 +144,7 @@ export function NovaAssinaturaSheet() {
             <CurrencyInput
               value={valorCentavos}
               onChange={setValorCentavos}
-              className="w-full text-2xl font-bold"
+              className="w-full text-2xl font-semibold"
             />
           </div>
 
@@ -220,7 +220,7 @@ export function NovaAssinaturaSheet() {
           </div>
 
           <Button type="submit" disabled={salvando} className="w-full mt-3">
-            {salvando ? 'Salvando...' : 'Cadastrar Assinatura'}
+            {salvando ? 'Salvando...' : 'Cadastrar assinatura'}
           </Button>
         </form>
       </SheetContent>

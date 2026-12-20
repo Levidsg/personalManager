@@ -56,7 +56,7 @@ export default async function ClienteDetalhesPage(props: {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-card border border-border">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-title2 font-bold tracking-tight text-label">{cliente.nome}</h2>
+            <h2 className="text-title2 font-semibold tracking-tight text-label">{cliente.nome}</h2>
             {cliente.empresa && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-caption2 font-medium bg-card-secondary text-secondary border border-border/60">
                 <Building className="size-3" />
@@ -105,13 +105,13 @@ export default async function ClienteDetalhesPage(props: {
         <div className="flex items-center gap-4 sm:border-l sm:border-border sm:pl-6">
           <div>
             <span className="text-caption2 text-tertiary block">Recebido</span>
-            <span className="text-title3 font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <span className="text-title3 font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
               {formatarMoeda(totalRecebidoCentavos)}
             </span>
           </div>
           <div>
             <span className="text-caption2 text-tertiary block">A receber</span>
-            <span className="text-title3 font-bold text-label tabular-nums">
+            <span className="text-title3 font-semibold text-label tabular-nums">
               {formatarMoeda(totalAReceberCentavos)}
             </span>
           </div>
@@ -154,7 +154,7 @@ export default async function ClienteDetalhesPage(props: {
 
                 <div className="mt-3 pt-3 border-t border-border/40 flex items-center justify-between">
                   <span className="text-caption2 text-tertiary">Valor total</span>
-                  <span className="text-subhead font-bold text-label tabular-nums">
+                  <span className="text-subhead font-semibold text-label tabular-nums">
                     {formatarMoeda(p.valorTotalCentavos)}
                   </span>
                 </div>

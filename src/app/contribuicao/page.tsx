@@ -27,7 +27,7 @@ export default async function ContribuicaoPage({ searchParams }: ContribuicaoPag
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-title1 font-bold tracking-tight text-label">
+          <h2 className="text-title1 font-semibold tracking-tight text-label">
             Contribuição Familiar & Dízimo
           </h2>
           <p className="text-footnote text-secondary mt-0.5">
@@ -46,7 +46,7 @@ export default async function ContribuicaoPage({ searchParams }: ContribuicaoPag
               >
                 <ChevronLeft className="size-4" />
               </Link>
-              <span className="px-3 text-caption1 font-semibold text-label capitalize min-w-[110px] text-center">
+              <span className="px-3 text-caption1 font-semibold text-label inline-block first-letter:uppercase min-w-[110px] text-center">
                 {formatarMes(competencia)}
               </span>
               <Link
@@ -76,7 +76,7 @@ export default async function ContribuicaoPage({ searchParams }: ContribuicaoPag
           {/* Checklist de Repasses do Mês */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-subhead font-semibold text-label">Checklist do Mês</h3>
+              <h3 className="text-subhead font-semibold text-label">Checklist do mês</h3>
               <span className="text-caption2 text-tertiary">
                 {dados.itens.length} contribuição(ões)
               </span>

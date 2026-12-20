@@ -20,7 +20,7 @@ export default async function ImportarExtratoPage() {
           Lançamentos
         </Link>
         <div>
-          <h2 className="text-title1 font-bold tracking-tight text-label">Importar extrato</h2>
+          <h2 className="text-title1 font-semibold tracking-tight text-label">Importar extrato</h2>
           <p className="mt-0.5 text-footnote text-secondary">
             Traga as transações do banco e confira a categoria de cada gasto antes de salvar.
           </p>

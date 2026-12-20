@@ -43,7 +43,7 @@ export function NovaDividaSheet({ tipoPadrao = 'minha' }: { tipoPadrao?: 'minha'
         valorOriginalCentavos,
         vencimento: vencimento || null,
       });
-      toast.sucesso('Registro cadastrado com sucesso!');
+      toast.sucesso('Registro cadastrado');
       setAberto(false);
       setPessoa('');
       setDescricao('');
@@ -65,7 +65,7 @@ export function NovaDividaSheet({ tipoPadrao = 'minha' }: { tipoPadrao?: 'minha'
         </Button>
       </SheetTrigger>
       <SheetContent
-        titulo="Nova Dívida / Empréstimo"
+        titulo="Nova dívida / empréstimo"
         descricao="Cadastre valores que você precisa pagar ou receber"
       >
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -76,8 +76,8 @@ export function NovaDividaSheet({ tipoPadrao = 'minha' }: { tipoPadrao?: 'minha'
             </label>
             <SegmentedControl
               itens={[
-                { valor: 'minha', rotulo: 'Eu Devo (A Pagar)' },
-                { valor: 'me_devem', rotulo: 'Me Devem (A Receber)' },
+                { valor: 'minha', rotulo: 'Eu devo (a pagar)' },
+                { valor: 'me_devem', rotulo: 'Me devem (a receber)' },
               ]}
               valor={tipo}
               onChange={(v) => setTipo(v as 'minha' | 'me_devem')}
@@ -118,7 +118,7 @@ export function NovaDividaSheet({ tipoPadrao = 'minha' }: { tipoPadrao?: 'minha'
             <CurrencyInput
               value={valorOriginalCentavos}
               onChange={setValorOriginalCentavos}
-              className="w-full text-2xl font-bold"
+              className="w-full text-2xl font-semibold"
             />
           </div>
 
@@ -135,7 +135,7 @@ export function NovaDividaSheet({ tipoPadrao = 'minha' }: { tipoPadrao?: 'minha'
           </div>
 
           <Button type="submit" disabled={salvando} className="w-full mt-3">
-            {salvando ? 'Salvando...' : 'Cadastrar Registro'}
+            {salvando ? 'Salvando...' : 'Cadastrar registro'}
           </Button>
         </form>
       </SheetContent>

@@ -73,7 +73,7 @@ export function ProjetoDetalheAcoes({
         >
           <Minus className="size-3" />
         </button>
-        <span className="font-bold text-label tabular-nums">
+        <span className="font-semibold text-label tabular-nums">
           {revisoesUsadas} / {revisoesIncluidas}
         </span>
         <button

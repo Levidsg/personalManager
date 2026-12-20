@@ -7,6 +7,7 @@ import { formatarMoeda } from '@/lib/money';
 import { formatarData } from '@/lib/dates';
 import { Badge } from '@/components/ui/badge';
 import { ProjetoDetalheAcoes } from '@/features/projetos/components/projeto-detalhe-acoes';
+import { plural } from '@/lib/plural';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,11 +69,11 @@ export default async function ProjetoDetalhesPage(props: {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-caption2 font-semibold text-secondary uppercase tracking-wider">
+              <span className="text-caption2 font-semibold text-secondary">
                 {cliente?.nome ?? 'Cliente'}
               </span>
               {cliente?.empresa && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-tertiary">
+                <span className="inline-flex items-center gap-1 text-caption2 text-tertiary">
                   <Building className="size-3" />
                   {cliente.empresa}
                 </span>
@@ -84,7 +85,7 @@ export default async function ProjetoDetalhesPage(props: {
               )}
             </div>
 
-            <h2 className="text-title2 font-bold tracking-tight text-label">{projeto.titulo}</h2>
+            <h2 className="text-title2 font-semibold tracking-tight text-label">{projeto.titulo}</h2>
 
             {projeto.descricao && (
               <p className="text-footnote text-secondary max-w-2xl pt-1 leading-relaxed">
@@ -108,13 +109,13 @@ export default async function ProjetoDetalhesPage(props: {
           <div className="flex items-center gap-4 sm:border-l sm:border-border sm:pl-6 shrink-0">
             <div>
               <span className="text-caption2 text-tertiary block">Valor total</span>
-              <span className="text-title3 font-bold text-label tabular-nums">
+              <span className="text-title3 font-semibold text-label tabular-nums">
                 {formatarMoeda(projeto.valorTotalCentavos)}
               </span>
             </div>
             <div>
               <span className="text-caption2 text-tertiary block">Recebido</span>
-              <span className="text-title3 font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+              <span className="text-title3 font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                 {formatarMoeda(totalRecebidoCentavos)}
               </span>
             </div>
@@ -167,11 +168,11 @@ export default async function ProjetoDetalhesPage(props: {
                 </div>
 
                 <div className="text-right">
-                  <span className="font-bold text-label tabular-nums block">
+                  <span className="font-semibold text-label tabular-nums block">
                     {formatarMoeda(p.valorCentavos)}
                   </span>
                   {p.metodoPagamento && (
-                    <span className="text-[10px] text-tertiary uppercase">
+                    <span className="text-caption2 text-tertiary">
                       {p.metodoPagamento.replace('_', ' ')}
                     </span>
                   )}
@@ -184,21 +185,21 @@ export default async function ProjetoDetalhesPage(props: {
         {/* Métricas de Tempo & Valor/Hora */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-subhead font-semibold text-label">Tempo & Produtividade</h3>
+            <h3 className="text-subhead font-semibold text-label">Tempo & produtividade</h3>
             <span className="text-caption2 text-tertiary">
-              {tempos.length} registro(s) de tempo
+              {plural(tempos.length, 'registro de tempo', 'registros de tempo')}
             </span>
           </div>
 
           <div className="p-4 rounded-2xl bg-card border border-border space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="text-caption2 text-tertiary block">Horas Totais</span>
-                <span className="text-xl font-bold text-label tabular-nums">
+                <span className="text-caption2 text-tertiary block">Horas totais</span>
+                <span className="text-xl font-semibold text-label tabular-nums">
                   {horasTrabalhadas.toFixed(1).replace('.', ',')}h
                 </span>
                 {projeto.horasEstimadas && (
-                  <span className="text-[11px] text-tertiary block">
+                  <span className="text-caption2 text-tertiary block">
                     Estimado: {projeto.horasEstimadas}h
                   </span>
                 )}
@@ -206,10 +207,10 @@ export default async function ProjetoDetalhesPage(props: {
 
               <div>
                 <span className="text-caption2 text-tertiary block">Valor/Hora Efetivo</span>
-                <span className="text-xl font-bold text-accent tabular-nums">
+                <span className="text-xl font-semibold text-accent tabular-nums">
                   {valorHoraEfetivoCentavos ? formatarMoeda(valorHoraEfetivoCentavos) : '—'}
                 </span>
-                <span className="text-[11px] text-tertiary block">
+                <span className="text-caption2 text-tertiary block">
                   {valorHoraEfetivoCentavos ? 'Recebido ÷ horas' : 'Aguardando horas/recebimento'}
                 </span>
               </div>

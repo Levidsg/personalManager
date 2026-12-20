@@ -97,8 +97,8 @@ export function Sidebar({ recolhida = false }: SidebarProps) {
     >
       {/* Topo / Logo */}
       <div className="flex h-[var(--topbar-h)] items-center border-b border-separator px-4">
-        <Link href="/" className="flex items-center gap-2.5 truncate font-bold text-headline text-label">
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-control bg-accent-fill text-on-accent text-footnote font-bold">
+        <Link href="/" className="flex items-center gap-2.5 truncate font-semibold text-headline text-label">
+          <div className="flex size-7 shrink-0 items-center justify-center rounded-control bg-accent-fill text-on-accent text-footnote font-semibold">
             <NomeApp inicial />
           </div>
           {!recolhida && <span className="truncate"><NomeApp /></span>}
@@ -113,7 +113,7 @@ export function Sidebar({ recolhida = false }: SidebarProps) {
 
         <div>
           {!recolhida && (
-            <div className="px-2.5 pb-1.5 text-caption font-semibold uppercase tracking-wider text-label-2">
+            <div className="px-2.5 pb-1.5 text-caption font-semibold text-label-2">
               Freela
             </div>
           )}
@@ -122,7 +122,7 @@ export function Sidebar({ recolhida = false }: SidebarProps) {
 
         <div>
           {!recolhida && (
-            <div className="px-2.5 pb-1.5 text-caption font-semibold uppercase tracking-wider text-label-2">
+            <div className="px-2.5 pb-1.5 text-caption font-semibold text-label-2">
               Finanças
             </div>
           )}

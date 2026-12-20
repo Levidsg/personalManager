@@ -8,6 +8,7 @@ import { ResumoDividasCards } from './resumo-dividas-cards';
 import { DividaCard } from './divida-card';
 import type { DividaItem } from '../queries';
 import type { Centavos } from '@/lib/money';
+import { plural } from '@/lib/plural';
 
 interface ResumoTab {
   totalPendente: Centavos;
@@ -61,7 +62,7 @@ export function DividasTabs({
           <h3 className="text-subhead font-semibold text-label">
             {abaAtiva === 'minha' ? 'O que eu preciso pagar' : 'Empréstimos a receber'}
           </h3>
-          <span className="text-caption2 text-tertiary">{listaAtual.length} registro(s)</span>
+          <span className="text-caption2 text-tertiary">{plural(listaAtual.length, 'registro', 'registros')}</span>
         </div>
 
         {listaAtual.length === 0 ? (

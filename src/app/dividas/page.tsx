@@ -10,7 +10,7 @@ export default async function DividasPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-title1 font-bold tracking-tight text-label">Dívidas e Empréstimos</h2>
+          <h2 className="text-title1 font-semibold tracking-tight text-label">Dívidas e empréstimos</h2>
           <p className="text-footnote text-secondary mt-0.5">
             Acompanhamento de compromissos pendentes, empréstimos a terceiros e quitação
           </p>
