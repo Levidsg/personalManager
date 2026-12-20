@@ -1,5 +1,6 @@
 'use client';
 
+import { Moeda } from '@/components/ui/moeda';
 import { formatarMoeda, type Centavos } from '@/lib/money';
 
 interface CategoriaDespesaItem {
@@ -10,71 +11,61 @@ interface CategoriaDespesaItem {
   percentual: number;
 }
 
-export function DespesasCategoriaBloco({
-  itens,
-}: {
-  itens: CategoriaDespesaItem[];
-}) {
+/**
+ * Cores por ordem de peso: a maior categoria leva o azul do app, as seguintes
+ * tons distintos e sóbrios, e da sexta em diante tudo vira cinza ("o resto").
+ */
+const PALETA = ['var(--accent)', '#2a9d8f', '#e9a23b', '#c8553d', '#7d6bb3'];
+const COR_RESTO = 'var(--text-3)';
+
+export function DespesasCategoriaBloco({ itens }: { itens: CategoriaDespesaItem[] }) {
   if (itens.length === 0) {
     return (
-      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border space-y-2 shadow-xs">
-        <h3 className="text-subhead font-bold text-label">Despesas por Categoria</h3>
-        <p className="text-caption1 text-tertiary">
-          Nenhuma despesa lançada nesta competência.
-        </p>
+      <div className="space-y-2 rounded-2xl border border-border bg-card p-5 shadow-xs">
+        <h3 className="text-headline font-semibold text-label">Despesas por categoria</h3>
+        <p className="text-footnote text-secondary">Nenhuma despesa lançada neste mês.</p>
       </div>
     );
   }
 
+  const ordenados = [...itens].sort((a, b) => b.totalCentavos - a.totalCentavos);
+  const total = ordenados.reduce((s, c) => s + c.totalCentavos, 0);
+  const cor = (i: number) => PALETA[i] ?? COR_RESTO;
+
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border space-y-4 shadow-xs">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-subhead font-bold text-label">Despesas por Categoria</h3>
-          <p className="text-caption2 text-tertiary">
-            Distribuição percentual do consumo na competência
-          </p>
-        </div>
+    <div className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-xs">
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="text-headline font-semibold text-label">Despesas por categoria</h3>
+        <span data-sensivel className="text-title3 font-semibold tabular-nums text-label">
+          <Moeda centavos={total} />
+        </span>
       </div>
 
-      {/* Barra Proporcional Consolidada (§6.13, §337) */}
-      <div className="h-3 w-full rounded-full bg-card-secondary overflow-hidden flex">
-        {itens.map((cat) => (
+      {/* Uma barra só, cada categoria no seu tamanho real. */}
+      <div className="flex h-4 w-full gap-0.5 overflow-hidden rounded-md" role="img" aria-label="Divisão das despesas por categoria">
+        {ordenados.map((c, i) => (
           <div
-            key={cat.id}
-            title={`${cat.nome}: ${cat.percentual}%`}
-            style={{
-              width: `${cat.percentual}%`,
-              backgroundColor: cat.cor || '#007AFF',
-            }}
-            className="h-full transition-all duration-300"
+            key={c.id}
+            title={`${c.nome}: ${c.percentual}%`}
+            className="h-full first:rounded-l-md last:rounded-r-md"
+            style={{ flexGrow: c.totalCentavos, flexBasis: 0, minWidth: 4, backgroundColor: cor(i) }}
           />
         ))}
       </div>
 
-      {/* Lista das Categorias */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-        {itens.map((cat) => (
-          <div
-            key={cat.id}
-            className="p-2.5 rounded-xl bg-card-secondary/50 border border-border/50 flex items-center justify-between gap-2 text-caption1"
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className="size-2.5 rounded-full shrink-0"
-                style={{ backgroundColor: cat.cor || '#007AFF' }}
-              />
-              <span className="font-semibold text-label truncate">{cat.nome}</span>
-            </div>
-            <div className="text-right shrink-0">
-              <span className="font-bold text-label tabular-nums block">
-                {formatarMoeda(cat.totalCentavos)}
-              </span>
-              <span className="text-[10px] text-tertiary">{cat.percentual}%</span>
-            </div>
-          </div>
+      {/* A lista é a legenda. */}
+      <ul className="grid gap-x-8 sm:grid-cols-2">
+        {ordenados.map((c, i) => (
+          <li key={c.id} className="flex h-10 items-center gap-3 border-b border-separator text-subhead last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
+            <span className="size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: cor(i) }} />
+            <span className="min-w-0 flex-1 truncate text-label">{c.nome}</span>
+            <span className="w-10 text-right text-footnote tabular-nums text-tertiary">{c.percentual}%</span>
+            <span data-sensivel className="w-24 text-right tabular-nums text-label" aria-label={formatarMoeda(c.totalCentavos)}>
+              <Moeda centavos={c.totalCentavos} />
+            </span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

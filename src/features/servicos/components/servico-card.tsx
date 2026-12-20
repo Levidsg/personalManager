@@ -108,7 +108,7 @@ export function ServicoCard({ servico }: { servico: ServicoItem }) {
 
             <div className="min-w-0">
               <h4 className="text-subhead font-semibold text-label truncate">{servico.nome}</h4>
-              <span className="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-card-secondary text-secondary border border-border/60 mt-0.5">
+              <span className="inline-block px-1.5 py-0.5 rounded-md text-caption2 font-semibold bg-card-secondary text-secondary border border-border/60 mt-0.5">
                 Cobrança por {servico.unidadePreco === 'hora' ? 'Hora' : 'Projeto'}
               </span>
             </div>
@@ -118,7 +118,7 @@ export function ServicoCard({ servico }: { servico: ServicoItem }) {
             <button
               type="button"
               onClick={() => setSheetEditarAberto(true)}
-              className="p-1.5 rounded-lg text-tertiary hover:text-label hover:bg-card-secondary transition-all cursor-pointer"
+              className="p-1.5 rounded-lg text-tertiary hover:text-label hover:bg-card-secondary transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
               title="Editar serviço"
               aria-label="Editar serviço"
             >
@@ -127,7 +127,7 @@ export function ServicoCard({ servico }: { servico: ServicoItem }) {
             <button
               type="button"
               onClick={handleExcluir}
-              className="p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-all cursor-pointer"
+              className="p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
               title="Excluir serviço"
               aria-label="Excluir serviço"
             >
@@ -138,8 +138,8 @@ export function ServicoCard({ servico }: { servico: ServicoItem }) {
 
         {/* Preço Base e Parâmetros */}
         <div className="space-y-1">
-          <span className="text-caption2 text-tertiary block">Preço de Referência</span>
-          <div className="text-2xl font-bold text-label tabular-nums">
+          <span className="text-caption2 text-tertiary block">Preço de referência</span>
+          <div className="text-2xl font-semibold text-label tabular-nums">
             {formatarMoeda(servico.precoBaseCentavos)}
             <span className="text-caption1 font-normal text-tertiary ml-1">
               /{servico.unidadePreco === 'hora' ? 'h' : 'projeto'}
@@ -191,8 +191,8 @@ export function ServicoCard({ servico }: { servico: ServicoItem }) {
               </label>
               <SegmentedControl
                 itens={[
-                  { valor: 'projeto', rotulo: 'Por Projeto Fechado' },
-                  { valor: 'hora', rotulo: 'Por Hora' },
+                  { valor: 'projeto', rotulo: 'Por projeto fechado' },
+                  { valor: 'hora', rotulo: 'Por hora' },
                 ]}
                 valor={unidadePreco}
                 onChange={(v) => setUnidadePreco(v as 'projeto' | 'hora')}
@@ -206,7 +206,7 @@ export function ServicoCard({ servico }: { servico: ServicoItem }) {
               <CurrencyInput
                 value={precoBaseCentavos}
                 onChange={setPrecoBaseCentavos}
-                className="w-full text-2xl font-bold"
+                className="w-full text-2xl font-semibold"
               />
             </div>
 
@@ -239,7 +239,7 @@ export function ServicoCard({ servico }: { servico: ServicoItem }) {
             </div>
 
             <Button type="submit" disabled={salvando} className="w-full mt-3">
-              {salvando ? 'Salvando...' : 'Salvar Alterações'}
+              {salvando ? 'Salvando...' : 'Salvar alterações'}
             </Button>
           </form>
         </SheetContent>

@@ -82,18 +82,18 @@ export default async function FinancasHubPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-title1 font-bold tracking-tight text-label">
+        <h2 className="text-title1 font-semibold tracking-tight text-label">
           Finanças Pessoais
         </h2>
         <p className="text-subhead text-label-2 mt-1">
-          Gestão integrada de ganhos, despesas, investimentos e dívidas.
+          Lançamentos, assinaturas, investimentos e dívidas da casa
         </p>
       </div>
 
       <InsetGroup titulo="Módulos financeiros">
         <Link href="/lancamentos" className="block">
           <GroupRow
-            icone={<ArrowUpDown className="size-5 text-accent" strokeWidth={1.75} />}
+            icone={<ArrowUpDown className="size-5 text-secondary" strokeWidth={1.5} />}
             titulo="Lançamentos"
             subtitulo="Receitas e despesas do mês"
             valor={textoLancamentos}
@@ -102,7 +102,7 @@ export default async function FinancasHubPage() {
         </Link>
         <Link href="/assinaturas" className="block">
           <GroupRow
-            icone={<Repeat className="size-5 text-series-3" strokeWidth={1.75} />}
+            icone={<Repeat className="size-5 text-secondary" strokeWidth={1.5} />}
             titulo="Assinaturas"
             subtitulo="Serviços recorrentes mensais e anuais"
             valor={textoAssinaturas}
@@ -111,7 +111,7 @@ export default async function FinancasHubPage() {
         </Link>
         <Link href="/investimentos" className="block">
           <GroupRow
-            icone={<TrendingUp className="size-5 text-positive" strokeWidth={1.75} />}
+            icone={<TrendingUp className="size-5 text-secondary" strokeWidth={1.5} />}
             titulo="Investimentos"
             subtitulo="Patrimônio consolidado e distribuição"
             valor={textoInvestimentos}
@@ -120,7 +120,7 @@ export default async function FinancasHubPage() {
         </Link>
         <Link href="/dividas" className="block">
           <GroupRow
-            icone={<Receipt className="size-5 text-warning" strokeWidth={1.75} />}
+            icone={<Receipt className="size-5 text-secondary" strokeWidth={1.5} />}
             titulo="Dívidas"
             subtitulo="Minhas dívidas e o que me devem"
             valor={textoDividas}
@@ -129,7 +129,7 @@ export default async function FinancasHubPage() {
         </Link>
         <Link href="/contribuicao" className="block">
           <GroupRow
-            icone={<Heart className="size-5 text-negative" strokeWidth={1.75} />}
+            icone={<Heart className="size-5 text-secondary" strokeWidth={1.5} />}
             titulo="Contribuição"
             subtitulo="Dízimo e ofertas sobre o lucro"
             valor={textoContribuicao}
@@ -138,7 +138,7 @@ export default async function FinancasHubPage() {
         </Link>
         <Link href="/categorias" className="block">
           <GroupRow
-            icone={<Tag className="size-5 text-series-5" strokeWidth={1.75} />}
+            icone={<Tag className="size-5 text-secondary" strokeWidth={1.5} />}
             titulo="Categorias"
             subtitulo="Fixas, variáveis e marcas de trabalho"
             valor={textoCategorias}

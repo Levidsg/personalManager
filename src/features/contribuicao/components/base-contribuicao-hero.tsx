@@ -37,7 +37,7 @@ export function BaseContribuicaoHero({
   return (
     <div className="rounded-2xl bg-card border border-border p-5 space-y-4 shadow-xs">
       <div className="flex items-center justify-between">
-        <span className="text-caption1 font-medium text-secondary">Base do Mês</span>
+        <span className="text-caption1 font-medium text-secondary">Base do mês</span>
         <div className="size-8 rounded-full bg-accent/10 text-accent flex items-center justify-center">
           <HeartHandshake className="size-4" strokeWidth={2} />
         </div>
@@ -45,7 +45,7 @@ export function BaseContribuicaoHero({
 
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
         <div>
-          <div className="text-3xl font-bold tracking-tight text-label tabular-nums">
+          <div className="text-3xl font-semibold tracking-tight text-label tabular-nums">
             {formatarMoeda(baseCalculoCentavos)}
           </div>
           <p className="text-footnote text-secondary mt-1">
@@ -64,8 +64,8 @@ export function BaseContribuicaoHero({
         <div className="w-full sm:w-auto">
           <SegmentedControl
             itens={[
-              { valor: 'lucro', rotulo: 'Lucro Líquido (Deduz Freela)' },
-              { valor: 'bruta', rotulo: 'Faturamento Bruto' },
+              { valor: 'lucro', rotulo: 'Lucro líquido (deduz Freela)' },
+              { valor: 'bruta', rotulo: 'Faturamento bruto' },
             ]}
             valor={baseModelo}
             onChange={handleMudarBase}

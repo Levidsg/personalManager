@@ -12,7 +12,7 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const base =
-    'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium tracking-wide transition-colors';
+    'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-caption2 font-medium transition-colors';
 
   const variantes = {
     padrao: 'bg-card-secondary text-secondary border border-border/60',

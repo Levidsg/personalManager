@@ -31,7 +31,7 @@ export function ProjetosLista({ projetos }: { projetos: ProjetoComRelacoes[] }) 
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar por título, cliente ou serviço..."
-          className="w-full h-11 pl-10 pr-4 rounded-xl bg-card border border-border text-label placeholder:text-tertiary text-body focus:outline-hidden focus:ring-2 focus:ring-accent/30 focus:border-accent transition-all"
+          className="w-full h-11 pl-10 pr-4 rounded-xl bg-card border border-border text-label placeholder:text-tertiary text-body focus:outline-hidden focus:ring-2 focus:ring-accent/30 focus:border-accent transition-[color,background-color,border-color,box-shadow,opacity,transform]"
         />
       </div>
 
@@ -50,7 +50,7 @@ export function ProjetosLista({ projetos }: { projetos: ProjetoComRelacoes[] }) 
             return (
               <div key={coluna.status} className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-caption1 font-bold tracking-wide uppercase text-secondary">
+                  <h4 className="text-caption1 font-semibold text-secondary">
                     {coluna.titulo}
                   </h4>
                   <span className="text-caption2 text-tertiary">({itensColuna.length})</span>

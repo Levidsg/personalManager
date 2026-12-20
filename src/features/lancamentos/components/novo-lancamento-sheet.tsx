@@ -49,7 +49,7 @@ export function NovoLancamentoSheet({
     'salario' | 'extras' | 'fundo_anterior' | 'outras'
   >('extras');
 
-  // Tirar de investimento (A9)
+  // Tirar de investimento
   const [tirarDeInvestimento, setTirarDeInvestimento] = useState(false);
   const [investimentoId, setInvestimentoId] = useState(investimentos[0]?.id ?? '');
 
@@ -141,7 +141,7 @@ export function NovoLancamentoSheet({
         </Button>
       </SheetTrigger>
       <SheetContent
-        titulo="Novo Lançamento"
+        titulo="Novo lançamento"
         descricao="Registre uma despesa ou receita em sua conta."
         rodape={
           <Button
@@ -233,8 +233,8 @@ export function NovoLancamentoSheet({
                   className="h-11 w-full rounded-field bg-fill px-3 text-headline text-label font-medium outline-none focus:ring-2 focus:ring-accent"
                 >
                   <option value="pix">PIX</option>
-                  <option value="cartao_credito">Cartão de Crédito</option>
-                  <option value="cartao_debito">Cartão de Débito</option>
+                  <option value="cartao_credito">Cartão de crédito</option>
+                  <option value="cartao_debito">Cartão de débito</option>
                   <option value="dinheiro">Dinheiro</option>
                   <option value="boleto">Boleto</option>
                 </select>
@@ -245,7 +245,7 @@ export function NovoLancamentoSheet({
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="block text-subhead font-medium text-label">
-                        Tirar de investimento (A9)
+                        Tirar de investimento
                       </span>
                       <span className="text-footnote text-label-2">
                         Abate do ativo e não entra no saldo mensal
@@ -313,7 +313,7 @@ export function NovoLancamentoSheet({
                 >
                   {buscandoSaldoAnterior
                     ? 'Calculando saldo anterior...'
-                    : 'Trazer saldo do mês anterior (A8)'}
+                    : 'Trazer saldo do mês anterior'}
                 </Button>
               </div>
             </>
@@ -321,7 +321,7 @@ export function NovoLancamentoSheet({
 
           <div className="flex items-center justify-between border-t border-separator pt-3">
             <div>
-              <span className="block text-subhead font-medium text-label">Despesa de Trabalho</span>
+              <span className="block text-subhead font-medium text-label">Despesa de trabalho</span>
               <span className="text-footnote text-label-2">
                 Abate do lucro do freela para apuração de contribuição
               </span>
@@ -329,7 +329,7 @@ export function NovoLancamentoSheet({
             <Switch
               checked={trabalho}
               onCheckedChange={setTrabalho}
-              rotulo="Marca Trabalho"
+              rotulo="Marca trabalho"
             />
           </div>
         </form>

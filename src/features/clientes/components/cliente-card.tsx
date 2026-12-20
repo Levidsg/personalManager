@@ -17,6 +17,7 @@ import { toast } from '@/components/ui/toast';
 import { formatarMoeda } from '@/lib/money';
 import { alternarArquivado, atualizarCliente, excluirCliente } from '../actions';
 import type { ClienteComMetricas } from '../queries';
+import { plural } from '@/lib/plural';
 
 export function ClienteCard({ cliente }: { cliente: ClienteComMetricas }) {
   const [, startTransition] = useTransition();
@@ -101,20 +102,20 @@ export function ClienteCard({ cliente }: { cliente: ClienteComMetricas }) {
                 {cliente.nome}
               </Link>
               {cliente.empresa && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-card-secondary text-secondary border border-border/60">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-caption2 font-medium bg-card-secondary text-secondary border border-border/60">
                   <Building className="size-2.5" />
                   {cliente.empresa}
                 </span>
               )}
               {cliente.arquivado && (
-                <span className="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-border text-tertiary">
+                <span className="inline-block px-1.5 py-0.5 rounded-md text-caption2 font-medium bg-border text-tertiary">
                   Arquivado
                 </span>
               )}
             </div>
 
             <p className="text-caption2 text-tertiary mt-0.5">
-              {cliente.qtdProjetos} projeto(s) • {cliente.projetosAtivos} ativo(s)
+              {plural(cliente.qtdProjetos, 'projeto', 'projetos')} • {plural(cliente.projetosAtivos, 'ativo', 'ativos')}
               {cliente.ticketMedioCentavos > 0
                 ? ` • Ticket médio: ${formatarMoeda(cliente.ticketMedioCentavos)}`
                 : ''}
@@ -126,7 +127,7 @@ export function ClienteCard({ cliente }: { cliente: ClienteComMetricas }) {
             <button
               type="button"
               onClick={() => setSheetEditarAberto(true)}
-              className="p-1.5 rounded-lg text-tertiary hover:text-label hover:bg-card-secondary transition-all cursor-pointer"
+              className="p-1.5 rounded-lg text-tertiary hover:text-label hover:bg-card-secondary transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
               title="Editar cliente"
               aria-label="Editar cliente"
             >
@@ -135,7 +136,7 @@ export function ClienteCard({ cliente }: { cliente: ClienteComMetricas }) {
             <button
               type="button"
               onClick={handleToggleArquivar}
-              className="p-1.5 rounded-lg text-tertiary hover:text-label hover:bg-card-secondary transition-all cursor-pointer"
+              className="p-1.5 rounded-lg text-tertiary hover:text-label hover:bg-card-secondary transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
               title={cliente.arquivado ? 'Reativar cliente' : 'Arquivar cliente'}
               aria-label="Arquivar ou reativar cliente"
             >
@@ -148,7 +149,7 @@ export function ClienteCard({ cliente }: { cliente: ClienteComMetricas }) {
             <button
               type="button"
               onClick={handleExcluir}
-              className="p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-all cursor-pointer"
+              className="p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
               title="Excluir cliente"
               aria-label="Excluir cliente"
             >
@@ -160,7 +161,7 @@ export function ClienteCard({ cliente }: { cliente: ClienteComMetricas }) {
         {/* Faturamento */}
         <div>
           <span className="text-caption2 text-tertiary block">Recebido</span>
-          <span className="text-xl font-bold text-label tabular-nums">
+          <span className="text-xl font-semibold text-label tabular-nums">
             {formatarMoeda(cliente.totalRecebidoCentavos)}
           </span>
           {cliente.totalAReceberCentavos > 0 && (
@@ -280,7 +281,7 @@ export function ClienteCard({ cliente }: { cliente: ClienteComMetricas }) {
             </div>
 
             <Button type="submit" disabled={salvando} className="w-full mt-3">
-              {salvando ? 'Salvando...' : 'Salvar Alterações'}
+              {salvando ? 'Salvando...' : 'Salvar alterações'}
             </Button>
           </form>
         </SheetContent>

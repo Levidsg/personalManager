@@ -39,7 +39,7 @@ export function MetaProgressoCard({ meta }: { meta: DadosMeta }) {
           competencia: meta.competencia,
           valorCentavos: novoValor,
         });
-        toast.sucesso('Meta de faturamento atualizada!');
+        toast.sucesso('Meta de faturamento atualizada');
         setSheetAberto(false);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Erro ao atualizar meta.';
@@ -68,11 +68,11 @@ export function MetaProgressoCard({ meta }: { meta: DadosMeta }) {
             </div>
 
             <div>
-              <span className="text-caption2 font-semibold uppercase tracking-wider text-tertiary">
+              <span className="text-caption2 font-semibold text-tertiary">
                 Meta do mês
               </span>
               <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="text-xl font-bold text-label tabular-nums">
+                <span className="text-xl font-semibold text-label tabular-nums">
                   {formatarMoeda(meta.faturadoMesCentavos)}
                 </span>
                 <span className="text-caption2 text-tertiary tabular-nums">
@@ -92,7 +92,7 @@ export function MetaProgressoCard({ meta }: { meta: DadosMeta }) {
               <Pencil className="size-3.5" />
             </button>
             <span
-              className={`text-subhead font-bold tabular-nums ${
+              className={`text-subhead font-semibold tabular-nums ${
                 meta.atingida
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : 'text-label'
@@ -106,7 +106,7 @@ export function MetaProgressoCard({ meta }: { meta: DadosMeta }) {
         {/* Barra de Progresso */}
         <div className="h-2 w-full rounded-full bg-card-secondary overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${
+            className={`h-full rounded-full transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500 ${
               meta.atingida
                 ? 'bg-emerald-500'
                 : 'bg-accent'
@@ -119,7 +119,7 @@ export function MetaProgressoCard({ meta }: { meta: DadosMeta }) {
         <div className="pt-2 border-t border-border/40 flex items-center justify-between text-caption2 text-secondary">
           {meta.atingida ? (
             <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-              Meta do mês batida! Parabéns!
+              Meta do mês batida
             </span>
           ) : (
             <>
@@ -139,7 +139,7 @@ export function MetaProgressoCard({ meta }: { meta: DadosMeta }) {
       {/* Sheet de Ajuste de Meta */}
       <Sheet open={sheetAberto} onOpenChange={setSheetAberto}>
         <SheetContent
-          titulo="Definir Meta de Faturamento"
+          titulo="Definir meta de faturamento"
           descricao="Estabeleça o objetivo de receita do estúdio para esta competência"
         >
           <form onSubmit={handleSalvar} className="space-y-4 py-3">
@@ -164,7 +164,7 @@ export function MetaProgressoCard({ meta }: { meta: DadosMeta }) {
                 Cancelar
               </Button>
               <Button type="submit" variante="primario" disabled={isPending}>
-                {isPending ? 'Salvando...' : 'Salvar Meta'}
+                {isPending ? 'Salvando...' : 'Salvar meta'}
               </Button>
             </div>
           </form>

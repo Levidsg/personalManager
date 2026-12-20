@@ -229,59 +229,23 @@ export function LancamentosLista({ lancamentos, categorias }: LancamentosListaPr
               >
                 {/* Ícone + Descrição */}
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className="size-9 rounded-xl flex items-center justify-center shrink-0 border border-border/50"
-                    style={{
-                      backgroundColor: item.categoriaCor
-                        ? `${item.categoriaCor}20`
-                        : item.tipo === 'receita'
-                          ? '#10B98120'
-                          : '#F3F4F6',
-                      color: item.categoriaCor ?? (item.tipo === 'receita' ? '#10B981' : '#6B7280'),
-                    }}
-                  >
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-card-secondary text-secondary">
                     {createElement(
                       item.categoriaIcone
                         ? iconePorChave(item.categoriaIcone)
                         : item.tipo === 'receita'
                           ? ArrowDownLeft
                           : ArrowUpRight,
-                      { className: 'size-4', strokeWidth: 2 },
+                      { className: 'size-4', strokeWidth: 1.5 },
                     )}
                   </div>
 
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-subhead font-medium text-label truncate">
-                        {item.descricao}
-                      </span>
+                    <p className="truncate text-subhead font-medium text-label">{item.descricao}</p>
 
-                      {/* Tag Assinatura Automática */}
-                      {item.origem === 'assinatura' && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-accent/15 text-accent border border-accent/20">
-                          Assinatura automática
-                        </span>
-                      )}
-
-                      {/* Tag Pago com Investimento (A9) */}
-                      {item.investimentoId && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                          <PiggyBank className="size-2.5" />
-                          {item.investimentoNome ?? 'Investimento'}
-                        </span>
-                      )}
-
-                      {/* Tag Trabalho */}
-                      {item.trabalho && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/20">
-                          <Briefcase className="size-2.5" />
-                          Trabalho
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-caption2 text-tertiary mt-0.5">
-                      <span>{formatarData(item.data)}</span>
+                    {/* Data, categoria e marcas numa linha só de texto calmo. */}
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-caption1 text-tertiary [&>span]:whitespace-nowrap">
+                      <span>{formatarData(item.data, { omitirAnoSe: Number(item.data.slice(0, 4)) })}</span>
                       <span>•</span>
                       <span>
                         {item.tipo === 'receita'
@@ -293,6 +257,19 @@ export function LancamentosLista({ lancamentos, categorias }: LancamentosListaPr
                           <span>•</span>
                           <span>{LABELS_METODO[item.metodoPagamento]}</span>
                         </>
+                      )}
+                      {item.trabalho && (
+                        <span className="inline-flex items-center gap-1 text-secondary">
+                          <Briefcase className="size-3" strokeWidth={1.5} aria-hidden="true" />
+                          Trabalho
+                        </span>
+                      )}
+                      {item.origem === 'assinatura' && <span className="text-secondary">Assinatura automática</span>}
+                      {item.investimentoId && (
+                        <span className="inline-flex items-center gap-1 text-secondary">
+                          <PiggyBank className="size-3" strokeWidth={1.5} aria-hidden="true" />
+                          {item.investimentoNome ?? 'Investimento'}
+                        </span>
                       )}
                     </div>
                   </div>
@@ -307,8 +284,7 @@ export function LancamentosLista({ lancamentos, categorias }: LancamentosListaPr
                         : 'text-label'
                     }`}
                   >
-                    {item.tipo === 'receita' ? '+' : '-'}
-                    {formatarMoeda(item.valorCentavos)}
+                    {formatarMoeda(item.tipo === 'receita' ? item.valorCentavos : -item.valorCentavos, { sinal: true })}
                   </span>
 
                   {item.origem !== 'assinatura' && (
@@ -317,7 +293,7 @@ export function LancamentosLista({ lancamentos, categorias }: LancamentosListaPr
                       onClick={() => handleExcluir(item)}
                       title="Excluir lançamento"
                       aria-label="Excluir lançamento"
-                      className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-all cursor-pointer"
+                      className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
                     >
                       <Trash2 className="size-3.5" />
                     </button>

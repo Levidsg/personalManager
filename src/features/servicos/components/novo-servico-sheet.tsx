@@ -50,7 +50,7 @@ export function NovoServicoSheet() {
         revisoesIncluidas,
         ativo: true,
       });
-      toast.sucesso('Serviço cadastrado com sucesso!');
+      toast.sucesso('Serviço cadastrado');
       setAberto(false);
       setNome('');
       setPrecoBaseCentavos(150000);
@@ -70,7 +70,7 @@ export function NovoServicoSheet() {
         </Button>
       </SheetTrigger>
       <SheetContent
-        titulo="Novo Serviço"
+        titulo="Novo serviço"
         descricao="Defina serviços padrão para gerar propostas e projetos com rapidez"
       >
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -98,12 +98,12 @@ export function NovoServicoSheet() {
                 onChange={(e) => setIcone(e.target.value)}
                 className="w-full rounded-xl bg-card border border-border px-3 py-2 text-subhead text-label focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer"
               >
-                <option value="palette">Design / Arte</option>
-                <option value="code">Desenvolvimento / Código</option>
-                <option value="film">Vídeo / Animação</option>
+                <option value="palette">Design / arte</option>
+                <option value="code">Desenvolvimento / código</option>
+                <option value="film">Vídeo / animação</option>
                 <option value="camera">Fotografia</option>
                 <option value="terminal">DevOps / Infra</option>
-                <option value="sparkles">Consultoria / Estratégia</option>
+                <option value="sparkles">Consultoria / estratégia</option>
               </select>
             </div>
 
@@ -139,8 +139,8 @@ export function NovoServicoSheet() {
             </label>
             <SegmentedControl
               itens={[
-                { valor: 'projeto', rotulo: 'Por Projeto' },
-                { valor: 'hora', rotulo: 'Por Hora' },
+                { valor: 'projeto', rotulo: 'Por projeto' },
+                { valor: 'hora', rotulo: 'Por hora' },
               ]}
               valor={unidadePreco}
               onChange={(v) => setUnidadePreco(v as 'projeto' | 'hora')}
@@ -154,7 +154,7 @@ export function NovoServicoSheet() {
             <CurrencyInput
               value={precoBaseCentavos}
               onChange={setPrecoBaseCentavos}
-              className="w-full text-2xl font-bold"
+              className="w-full text-2xl font-semibold"
             />
           </div>
 
@@ -187,7 +187,7 @@ export function NovoServicoSheet() {
           </div>
 
           <Button type="submit" disabled={salvando} className="w-full mt-3">
-            {salvando ? 'Salvando...' : 'Cadastrar Serviço'}
+            {salvando ? 'Salvando...' : 'Cadastrar serviço'}
           </Button>
         </form>
       </SheetContent>

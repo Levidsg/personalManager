@@ -5,19 +5,20 @@ import { Clock, DollarSign, FolderKanban } from 'lucide-react';
 import { formatarData } from '@/lib/dates';
 import { formatarMoeda } from '@/lib/money';
 import type { ItemAgenda } from '../queries';
+import { plural } from '@/lib/plural';
 
 export function ProximosDiasAgenda({ itens }: { itens: ItemAgenda[] }) {
   return (
     <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border space-y-4 shadow-xs">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-subhead font-bold text-label">Próximos 14 Dias</h3>
+          <h3 className="text-subhead font-semibold text-label">Próximos 14 dias</h3>
           <p className="text-caption2 text-tertiary">
             Agenda única de vencimentos, entregas e recebimentos previstos
           </p>
         </div>
         <span className="text-caption2 font-semibold text-secondary">
-          {itens.length} evento(s)
+          {plural(itens.length, 'evento', 'eventos')}
         </span>
       </div>
 
@@ -57,14 +58,14 @@ export function ProximosDiasAgenda({ itens }: { itens: ItemAgenda[] }) {
 
               <div className="text-right shrink-0">
                 {item.valorCentavos !== null ? (
-                  <span className="font-bold text-label tabular-nums block">
+                  <span className="font-semibold text-label tabular-nums block">
                     {formatarMoeda(item.valorCentavos)}
                   </span>
                 ) : null}
                 {item.tipo === 'recebimento' ? (
                   <Link
                     href="/recebimentos"
-                    className="text-[11px] font-semibold text-accent hover:underline block"
+                    className="text-caption2 font-semibold text-accent hover:underline block"
                   >
                     Registrar
                   </Link>

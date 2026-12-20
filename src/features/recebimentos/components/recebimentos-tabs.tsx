@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Moeda } from '@/components/ui/moeda';
 import Link from 'next/link';
 import { AlertCircle, CheckCircle2, Clock, FileText, Filter, X } from 'lucide-react';
 import { SegmentedControl } from '@/components/ui/segmented-control';
@@ -9,6 +10,7 @@ import { formatarMoeda, somar, type Centavos } from '@/lib/money';
 import type { RecebimentoComDetalhes } from '../queries';
 import { RecebimentoCard } from './recebimento-card';
 import { NovoRecebimentoSheet } from './novo-recebimento-sheet';
+import { plural } from '@/lib/plural';
 
 type AbaRecebimento = 'todos' | 'a_receber' | 'atrasados' | 'recebidos';
 
@@ -216,8 +218,8 @@ export function RecebimentosTabs({
             <FileText className="size-3.5 text-accent" />
             <span>
               {clienteFiltroId === 'todos'
-                ? 'Exportar Relatório PDF'
-                : `Exportar Relatório PDF (${nomeClienteAtivo})`}
+                ? 'Exportar PDF'
+                : `Exportar PDF de ${nomeClienteAtivo}`}
             </span>
           </Link>
         </div>
@@ -236,14 +238,14 @@ export function RecebimentosTabs({
         >
           <span className="text-caption2 text-tertiary block">
             {clienteFiltroId === 'todos'
-              ? 'Total em Aberto (Todos)'
+              ? 'Total em aberto (todos)'
               : `Total (${nomeClienteAtivo})`}
           </span>
-          <span className="text-title3 font-bold text-label tabular-nums block">
-            {formatarMoeda(totalTodosPendentes)}
+          <span className="text-title3 font-semibold text-label tabular-nums block">
+            <Moeda centavos={totalTodosPendentes} />
           </span>
           <span className="text-caption2 text-secondary block">
-            {todosPendentesFiltrado.length} cobrança(s) (no prazo + atraso)
+            {plural(todosPendentesFiltrado.length, 'cobrança', 'cobranças')} no prazo ou em atraso
           </span>
         </button>
 
@@ -259,11 +261,11 @@ export function RecebimentosTabs({
           <span className="text-caption2 text-tertiary block">
             {clienteFiltroId === 'todos' ? 'A Receber (No Prazo)' : `A Receber (${nomeClienteAtivo})`}
           </span>
-          <span className="text-title3 font-bold text-label tabular-nums block">
-            {formatarMoeda(totalAReceber)}
+          <span className="text-title3 font-semibold text-label tabular-nums block">
+            <Moeda centavos={totalAReceber} />
           </span>
           <span className="text-caption2 text-secondary block">
-            {aReceberFiltrado.length} parcela(s) no prazo
+            {plural(aReceberFiltrado.length, 'parcela', 'parcelas')} no prazo
           </span>
         </button>
 
@@ -271,9 +273,7 @@ export function RecebimentosTabs({
           type="button"
           onClick={() => setAbaAtiva('atrasados')}
           className={`text-left p-4 rounded-2xl bg-card border space-y-1 shadow-xs transition-colors cursor-pointer ${
-            totalAtrasado > 0
-              ? 'border-red-500/30 bg-red-500/5'
-              : abaAtiva === 'atrasados'
+            abaAtiva === 'atrasados'
               ? 'border-accent/60 bg-accent/5'
               : 'border-border hover:bg-card-secondary/50'
           }`}
@@ -282,7 +282,7 @@ export function RecebimentosTabs({
             {clienteFiltroId === 'todos' ? 'Atrasados' : `Atrasados (${nomeClienteAtivo})`}
           </span>
           <span
-            className={`text-title3 font-bold tabular-nums block ${
+            className={`text-title3 font-semibold tabular-nums block ${
               totalAtrasado > 0
                 ? 'text-red-600 dark:text-red-400'
                 : 'text-label'
@@ -291,7 +291,7 @@ export function RecebimentosTabs({
             {formatarMoeda(totalAtrasado)}
           </span>
           <span className="text-caption2 text-secondary block">
-            {atrasadosFiltrado.length} parcela(s) em atraso
+            {plural(atrasadosFiltrado.length, 'parcela', 'parcelas')} em atraso
           </span>
         </button>
 
@@ -305,13 +305,13 @@ export function RecebimentosTabs({
           }`}
         >
           <span className="text-caption2 text-tertiary block">
-            {clienteFiltroId === 'todos' ? 'Total Já Recebido' : `Recebido (${nomeClienteAtivo})`}
+            {clienteFiltroId === 'todos' ? 'Total já recebido' : `Recebido (${nomeClienteAtivo})`}
           </span>
-          <span className="text-title3 font-bold text-emerald-600 dark:text-emerald-400 tabular-nums block">
-            {formatarMoeda(totalRecebido)}
+          <span className="text-title3 font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums block">
+            <Moeda centavos={totalRecebido} />
           </span>
           <span className="text-caption2 text-secondary block">
-            {recebidosFiltrado.length} parcela(s) liquidadas
+            {plural(recebidosFiltrado.length, 'parcela liquidada', 'parcelas liquidadas')}
           </span>
         </button>
       </div>
@@ -347,7 +347,7 @@ export function RecebimentosTabs({
                       {c.nome}
                     </span>
                     <span className="text-caption2 text-secondary block">
-                      {c.qtdPendentes} cobrança(s)
+                      {plural(c.qtdPendentes, 'cobrança', 'cobranças')}
                       {c.qtdAtrasados > 0
                         ? ` • ${c.qtdAtrasados} em atraso`
                         : ' • no prazo'}
@@ -355,11 +355,11 @@ export function RecebimentosTabs({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="text-subhead font-bold text-label tabular-nums block">
+                    <span className="text-subhead font-semibold text-label tabular-nums block">
                       {formatarMoeda(c.totalPendenteCentavos)}
                     </span>
                     {c.totalAtrasadoCentavos > 0 && (
-                      <span className="text-[11px] font-medium text-red-500 tabular-nums block">
+                      <span className="text-caption2 font-medium text-red-500 tabular-nums block">
                         {formatarMoeda(c.totalAtrasadoCentavos)} atrasado
                       </span>
                     )}
@@ -418,9 +418,9 @@ export function RecebimentosTabs({
           }
           titulo={
             abaAtiva === 'todos'
-              ? 'Nenhuma cobrança em aberto!'
+              ? 'Nenhuma cobrança em aberto'
               : abaAtiva === 'atrasados'
-              ? 'Nenhum recebimento em atraso!'
+              ? 'Nenhum recebimento em atraso'
               : abaAtiva === 'a_receber'
               ? 'Nenhuma parcela pendente'
               : 'Nenhum recebimento registrado ainda'

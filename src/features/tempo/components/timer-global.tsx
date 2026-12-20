@@ -69,7 +69,7 @@ export function TimerGlobal({
     startTransition(async () => {
       try {
         await iniciarTimer({ projetoId: projetoSelecionado });
-        toast.sucesso('Timer iniciado com sucesso!');
+        toast.sucesso('Timer iniciado');
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Erro ao iniciar timer';
         toast.erro(msg);
@@ -96,7 +96,7 @@ export function TimerGlobal({
         <div
           className={`size-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
             timerAtivo
-              ? 'bg-accent/15 text-accent animate-pulse'
+              ? 'bg-accent/10 text-accent'
               : 'bg-card-secondary text-secondary'
           }`}
         >
@@ -105,11 +105,11 @@ export function TimerGlobal({
 
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-caption2 font-semibold uppercase tracking-wider text-tertiary">
+            <span className="text-caption2 font-semibold text-tertiary">
               Cronômetro
             </span>
             {timerAtivo && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-accent px-1.5 py-0.5 rounded-full bg-accent/10 border border-accent/20">
+              <span className="inline-flex items-center gap-1 text-caption2 font-medium text-accent">
                 <span className="size-1.5 rounded-full bg-accent animate-ping" />
                 Em execução
               </span>
@@ -117,7 +117,7 @@ export function TimerGlobal({
           </div>
 
           <div className="flex items-baseline gap-2.5 mt-0.5">
-            <span className="text-title3 font-bold text-label tabular-nums tracking-tight">
+            <span className="text-title3 font-semibold text-label tabular-nums tracking-tight">
               {formatarTempo(segundosExibidos)}
             </span>
             {timerAtivo && (
@@ -139,7 +139,7 @@ export function TimerGlobal({
             className="w-full sm:w-auto gap-1.5"
           >
             <Square className="size-4 fill-current" />
-            <span>Parar Timer</span>
+            <span>Parar timer</span>
           </Button>
         ) : (
           <div className="flex items-center gap-2 w-full sm:w-auto">

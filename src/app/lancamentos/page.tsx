@@ -7,6 +7,7 @@ import { ResumoEntradasCards } from '@/features/lancamentos/components/resumo-en
 import { LancamentosLista } from '@/features/lancamentos/components/lancamentos-lista';
 import { NovoLancamentoSheet } from '@/features/lancamentos/components/novo-lancamento-sheet';
 import { formatarMes, mesAtual, somarMeses } from '@/lib/dates';
+import { plural } from '@/lib/plural';
 
 interface LancamentosPageProps {
   searchParams: Promise<{
@@ -33,7 +34,7 @@ export default async function LancamentosPage({ searchParams }: LancamentosPageP
       {/* Top Header com Seletor de Mês e Botão de Ação */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-title1 font-bold tracking-tight text-label">Lançamentos</h2>
+          <h2 className="text-title1 font-semibold tracking-tight text-label">Lançamentos</h2>
           <p className="text-footnote text-secondary mt-0.5">
             Fluxo de despesas e receitas de {formatarMes(competencia)}
           </p>
@@ -49,7 +50,7 @@ export default async function LancamentosPage({ searchParams }: LancamentosPageP
             >
               <ChevronLeft className="size-4" />
             </Link>
-            <span className="px-3 text-caption1 font-semibold text-label capitalize min-w-[110px] whitespace-nowrap text-center">
+            <span className="px-3 text-caption1 font-semibold text-label inline-block first-letter:uppercase min-w-[110px] whitespace-nowrap text-center">
               {formatarMes(competencia)}
             </span>
             <Link
@@ -100,9 +101,9 @@ export default async function LancamentosPage({ searchParams }: LancamentosPageP
       {/* Lista de Lançamentos com Filtros */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-subhead font-semibold text-label">Histórico de Lançamentos</h3>
+          <h3 className="text-subhead font-semibold text-label">Histórico de lançamentos</h3>
           <span className="text-caption2 text-tertiary">
-            {lancamentos.length} registro(s)
+            {plural(lancamentos.length, 'registro', 'registros')}
           </span>
         </div>
         <LancamentosLista

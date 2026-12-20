@@ -107,7 +107,7 @@ export function AssinaturasChecklist({
                   type="button"
                   onClick={() => handleTogglePago(item)}
                   aria-label={item.pago ? 'Marcar como não paga' : 'Marcar como paga'}
-                  className={`size-6 rounded-lg border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                  className={`size-6 rounded-lg border flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer shrink-0 ${
                     item.pago
                       ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
                       : 'border-border hover:border-accent/60 bg-card'
@@ -147,14 +147,14 @@ export function AssinaturasChecklist({
                   </span>
 
                   {item.trabalho && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/20">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-caption2 font-medium bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/20">
                       <Briefcase className="size-2.5" />
                       Trabalho
                     </span>
                   )}
 
                   {!item.ativa && (
-                    <span className="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-border text-tertiary">
+                    <span className="inline-block px-1.5 py-0.5 rounded-md text-caption2 font-medium bg-border text-tertiary">
                       Pausada
                     </span>
                   )}
@@ -215,7 +215,7 @@ export function AssinaturasChecklist({
               <button
                 type="button"
                 onClick={() => handleExcluir(item)}
-                className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-all cursor-pointer"
+                className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
                 title="Excluir assinatura"
                 aria-label="Excluir assinatura"
               >

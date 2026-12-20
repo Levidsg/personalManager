@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Moeda } from '@/components/ui/moeda';
 import { ArrowDownLeft, Wallet, Sparkles, SlidersHorizontal, ChevronRight } from 'lucide-react';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { toast } from '@/components/ui/toast';
 import { formatarMoeda, type Centavos } from '@/lib/money';
 import { formatarData } from '@/lib/dates';
 import { consultarSaldoMesAnteriorAction, criarLancamento } from '../actions';
+import { plural } from '@/lib/plural';
 
 interface EntradaItem {
   id: string;
@@ -80,16 +82,16 @@ export function ResumoEntradasCards({
         <button
           type="button"
           onClick={() => setDetalheAberto('salario')}
-          className="group relative flex flex-col text-left p-4 rounded-2xl bg-card border border-border hover:border-accent/40 active:scale-[0.99] transition-all cursor-pointer"
+          className="group relative flex flex-col text-left p-4 rounded-2xl bg-card border border-border hover:border-accent/40 active:scale-[0.99] transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-caption1 font-medium text-secondary">Salário Base</span>
+            <span className="text-caption1 font-medium text-secondary">Salário base</span>
             <div className="size-7 rounded-full bg-accent/10 text-accent flex items-center justify-center">
               <Wallet className="size-3.5" strokeWidth={2} />
             </div>
           </div>
-          <span className="text-title3 font-bold text-label tabular-nums tracking-tight">
-            {formatarMoeda(totalSalario)}
+          <span className="text-title3 font-semibold text-label tabular-nums tracking-tight">
+            <Moeda centavos={totalSalario} />
           </span>
           <span className="text-caption2 text-tertiary mt-1 flex items-center gap-1 group-hover:text-accent transition-colors">
             Configurado em Ajustes
@@ -101,19 +103,19 @@ export function ResumoEntradasCards({
         <button
           type="button"
           onClick={() => setDetalheAberto('extras')}
-          className="group relative flex flex-col text-left p-4 rounded-2xl bg-card border border-border hover:border-accent/40 active:scale-[0.99] transition-all cursor-pointer"
+          className="group relative flex flex-col text-left p-4 rounded-2xl bg-card border border-border hover:border-accent/40 active:scale-[0.99] transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-caption1 font-medium text-secondary">Extras do Mês</span>
+            <span className="text-caption1 font-medium text-secondary">Extras do mês</span>
             <div className="size-7 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <ArrowDownLeft className="size-3.5" strokeWidth={2} />
             </div>
           </div>
-          <span className="text-title3 font-bold text-label tabular-nums tracking-tight">
-            {formatarMoeda(totalExtras)}
+          <span className="text-title3 font-semibold text-label tabular-nums tracking-tight">
+            <Moeda centavos={totalExtras} />
           </span>
           <span className="text-caption2 text-tertiary mt-1 flex items-center gap-1 group-hover:text-accent transition-colors">
-            {entradasExtras.length + entradasOutras.length} lançamento(s)
+            {plural(entradasExtras.length + entradasOutras.length, 'lançamento', 'lançamentos')}
             <ChevronRight className="size-3 ml-auto opacity-60" />
           </span>
         </button>
@@ -122,19 +124,19 @@ export function ResumoEntradasCards({
         <button
           type="button"
           onClick={() => setDetalheAberto('fundo_anterior')}
-          className="group relative flex flex-col text-left p-4 rounded-2xl bg-card border border-border hover:border-accent/40 active:scale-[0.99] transition-all cursor-pointer"
+          className="group relative flex flex-col text-left p-4 rounded-2xl bg-card border border-border hover:border-accent/40 active:scale-[0.99] transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-caption1 font-medium text-secondary">Fundo Anterior</span>
+            <span className="text-caption1 font-medium text-secondary">Fundo anterior</span>
             <div className="size-7 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <Sparkles className="size-3.5" strokeWidth={2} />
             </div>
           </div>
-          <span className="text-title3 font-bold text-label tabular-nums tracking-tight">
-            {formatarMoeda(totalFundoAnterior)}
+          <span className="text-title3 font-semibold text-label tabular-nums tracking-tight">
+            <Moeda centavos={totalFundoAnterior} />
           </span>
           <span className="text-caption2 text-tertiary mt-1 flex items-center gap-1 group-hover:text-accent transition-colors">
-            {totalFundoAnterior > 0 ? 'Saldo trazido' : 'Importar saldo (A8)'}
+            {totalFundoAnterior > 0 ? 'Saldo trazido' : 'Trazer saldo do mês anterior'}
             <ChevronRight className="size-3 ml-auto opacity-60" />
           </span>
         </button>
@@ -145,10 +147,10 @@ export function ResumoEntradasCards({
         <SheetContent
           titulo={
             detalheAberto === 'salario'
-              ? 'Composição do Salário Base'
+              ? 'Composição do salário base'
               : detalheAberto === 'extras'
-                ? 'Receitas Extras do Mês'
-                : 'Fundo do Mês Anterior'
+                ? 'Receitas extras do mês'
+                : 'Fundo do mês anterior'
           }
           descricao={
             detalheAberto === 'salario'
@@ -242,7 +244,7 @@ export function ResumoEntradasCards({
                     <Sparkles className="size-5 text-accent shrink-0 mt-0.5" />
                     <div className="space-y-1">
                       <p className="text-subhead font-semibold text-label">
-                        Trazer saldo do mês anterior (A8)
+                        Trazer saldo do mês anterior
                       </p>
                       <p className="text-footnote text-secondary">
                         Calcula o saldo restante apurado no mês anterior e cria uma entrada de
@@ -255,7 +257,7 @@ export function ResumoEntradasCards({
                     disabled={trazendoSaldo}
                     className="w-full mt-2"
                   >
-                    {trazendoSaldo ? 'Calculando...' : 'Trazer Saldo Agora'}
+                    {trazendoSaldo ? 'Calculando...' : 'Trazer saldo agora'}
                   </Button>
                 </div>
               )}

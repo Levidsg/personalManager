@@ -21,6 +21,7 @@ import {
 import { formatarMoeda } from '@/lib/money';
 import { importarLancamentos, prepararImportacao } from '../actions';
 import type { ItemImportacao } from '../schema';
+import { plural } from '@/lib/plural';
 
 type Metodo = 'pix' | 'cartao_debito' | 'cartao_credito' | 'dinheiro' | 'boleto';
 type TipoEntrada = 'salario' | 'extras' | 'fundo_anterior' | 'outras';
@@ -188,7 +189,7 @@ export function ImportarExtrato({ categorias }: Props) {
     if (!linhas) return;
     if (resumo.semCategoria > 0) {
       setFiltro('pendentes');
-      toast.erro(`Escolha a categoria de ${resumo.semCategoria} despesa(s) antes de importar.`);
+      toast.erro(`Escolha a categoria de ${plural(resumo.semCategoria, 'despesa', 'despesas')} antes de importar`);
       return;
     }
     const itens: ItemImportacao[] = linhas
@@ -210,7 +211,7 @@ export function ImportarExtrato({ categorias }: Props) {
     startSalvar(async () => {
       try {
         const { importados } = await importarLancamentos(itens);
-        toast.sucesso(`${importados} lançamento(s) importado(s).`);
+        toast.sucesso(`${plural(importados, 'lançamento importado', 'lançamentos importados')}`);
         // Abre o mês com mais lançamentos importados.
         const porMes = new Map<string, number>();
         for (const i of itens) porMes.set(mesDe(i.data), (porMes.get(mesDe(i.data)) ?? 0) + 1);
@@ -295,7 +296,7 @@ export function ImportarExtrato({ categorias }: Props) {
         </p>
         <p className={cn('text-caption1', resumo.semCategoria ? 'text-warning' : 'text-label-2')}>
           {resumo.semCategoria
-            ? `${resumo.semCategoria} despesa(s) sem categoria`
+            ? `${plural(resumo.semCategoria, 'despesa sem categoria', 'despesas sem categoria')}`
             : `Saldo ${formatarMoeda(resumo.saldo, { sinal: true })}`}
         </p>
       </div>

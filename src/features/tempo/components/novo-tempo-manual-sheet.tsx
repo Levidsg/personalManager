@@ -48,7 +48,7 @@ export function NovoTempoManualSheet({
         nota: nota.trim() || null,
       });
 
-      toast.sucesso('Tempo registrado com sucesso no projeto!');
+      toast.sucesso('Tempo registrado no projeto');
       setAberto(false);
       setNota('');
     } catch (err: unknown) {
@@ -64,12 +64,12 @@ export function NovoTempoManualSheet({
       <SheetTrigger asChild>
         <Button variante="secundario" className="gap-1.5">
           <Clock className="size-4" />
-          <span>Lançar Horas</span>
+          <span>Lançar horas</span>
         </Button>
       </SheetTrigger>
 
       <SheetContent
-        titulo="Lançamento Manual de Horas"
+        titulo="Lançamento manual de horas"
         descricao="Insira sessões de trabalho realizadas fora do timer"
       >
         <form onSubmit={handleSubmit} className="space-y-4 py-2 pb-6">
@@ -160,7 +160,7 @@ export function NovoTempoManualSheet({
               Cancelar
             </Button>
             <Button type="submit" variante="primario" disabled={salvando || !projetoId}>
-              {salvando ? 'Salvando...' : 'Registrar Horas'}
+              {salvando ? 'Salvando...' : 'Registrar horas'}
             </Button>
           </div>
         </form>

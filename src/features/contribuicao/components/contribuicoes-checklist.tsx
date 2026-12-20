@@ -16,6 +16,7 @@ import {
   excluirContribuicao,
 } from '../actions';
 import type { ContribuicaoComRepasse } from '../queries';
+import { plural } from '@/lib/plural';
 
 export interface ContribuicoesChecklistProps {
   itens: ContribuicaoComRepasse[];
@@ -67,7 +68,7 @@ export function ContribuicoesChecklist({ itens, competencia }: ContribuicoesChec
             valorCentavos: p.valorSugeridoCentavos,
           })),
         });
-        toast.sucesso('Todos os repasses pendentes foram confirmados e congelados!');
+        toast.sucesso('Todos os repasses pendentes foram confirmados e congelados');
       } catch {
         toast.erro('Erro ao confirmar todos os repasses.');
       } finally {
@@ -105,7 +106,7 @@ export function ContribuicoesChecklist({ itens, competencia }: ContribuicoesChec
         <div className="flex items-center justify-between p-3.5 rounded-xl bg-accent/5 border border-accent/20">
           <div className="space-y-0.5">
             <span className="text-subhead font-semibold text-label block">
-              Confirmar em Lote ({pendentes.length} pendente(s))
+              Confirmar {plural(pendentes.length, 'pendente', 'pendentes')}
             </span>
             <span className="text-caption2 text-secondary block">
               Congela o valor calculado do mês para cada item
@@ -118,7 +119,7 @@ export function ContribuicoesChecklist({ itens, competencia }: ContribuicoesChec
             className="flex items-center gap-1.5"
           >
             <CheckCheck className="size-3.5" />
-            {salvandoTodos ? 'Confirmando...' : 'Confirmar Todos'}
+            {salvandoTodos ? 'Confirmando...' : 'Confirmar todos'}
           </Button>
         </div>
       )}
@@ -153,7 +154,7 @@ export function ContribuicoesChecklist({ itens, competencia }: ContribuicoesChec
                     <span className="text-subhead font-medium text-label truncate">
                       {item.nome}
                     </span>
-                    <span className="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-card-secondary text-secondary border border-border/60">
+                    <span className="inline-block px-1.5 py-0.5 rounded-md text-caption2 font-semibold bg-card-secondary text-secondary border border-border/60">
                       {item.modelo === 'percentual'
                         ? `${((item.percentualPb ?? 0) / 100).toFixed(1).replace('.', ',')}%`
                         : 'Valor fixo'}
@@ -214,7 +215,7 @@ export function ContribuicoesChecklist({ itens, competencia }: ContribuicoesChec
                 <button
                   type="button"
                   onClick={() => handleExcluir(item)}
-                  className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-all cursor-pointer"
+                  className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
                   title="Excluir"
                   aria-label="Excluir contribuição"
                 >

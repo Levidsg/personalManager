@@ -72,7 +72,7 @@ export function CommandPalette() {
         className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <Command label="Paleta de Comandos">
+        <Command label="Paleta de comandos">
           <div className="flex items-center border-b border-border px-4">
             <Search className="mr-2.5 size-4 shrink-0 text-tertiary" />
             <Command.Input
@@ -96,14 +96,14 @@ export function CommandPalette() {
             </Command.Empty>
 
             {/* Ações Rápidas */}
-            <Command.Group heading="Ações Rápidas" className="py-1">
+            <Command.Group heading="Ações rápidas" className="py-1">
               <Command.Item
                 value="novo lancamento financeiro despesa receita"
                 onSelect={() => executar(() => router.push('/lancamentos'))}
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <Plus className="size-4 text-accent" />
-                <span>Novo Lançamento Financeiro</span>
+                <span>Novo lançamento financeiro</span>
               </Command.Item>
               <Command.Item
                 value="novo projeto freela kanban"
@@ -111,7 +111,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <FolderKanban className="size-4 text-accent" />
-                <span>Novo Projeto Freela</span>
+                <span>Novo projeto Freela</span>
               </Command.Item>
               <Command.Item
                 value="registrar recebimento cobranca cliente"
@@ -119,7 +119,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <DollarSign className="size-4 text-emerald-600" />
-                <span>Registrar Recebimento</span>
+                <span>Registrar recebimento</span>
               </Command.Item>
               <Command.Item
                 value="novo cliente contato cadastro"
@@ -127,7 +127,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <Users className="size-4 text-blue-500" />
-                <span>Novo Cliente</span>
+                <span>Novo cliente</span>
               </Command.Item>
               <Command.Item
                 value="iniciar timer cronometro producao estudio freela"
@@ -135,7 +135,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <Timer className="size-4 text-purple-500" />
-                <span>Iniciar Timer de Produção</span>
+                <span>Iniciar timer de produção</span>
               </Command.Item>
             </Command.Group>
 
@@ -147,7 +147,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <LayoutDashboard className="size-4 text-secondary" />
-                <span>Resumo / Dashboard Geral</span>
+                <span>Resumo / Dashboard geral</span>
               </Command.Item>
               <Command.Item
                 value="estudio freela hub freelancer horas"
@@ -155,7 +155,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <Briefcase className="size-4 text-secondary" />
-                <span>Estúdio Freela (Hub)</span>
+                <span>Estúdio Freela (hub)</span>
               </Command.Item>
               <Command.Item
                 value="lancamentos mes extrato financeiro receitas despesas"
@@ -163,7 +163,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <Wallet className="size-4 text-secondary" />
-                <span>Lançamentos do Mês</span>
+                <span>Lançamentos do mês</span>
               </Command.Item>
               <Command.Item
                 value="projetos pipeline kanban lista"
@@ -171,7 +171,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <FolderKanban className="size-4 text-secondary" />
-                <span>Projetos & Pipeline Kanban</span>
+                <span>Projetos & pipeline Kanban</span>
               </Command.Item>
               <Command.Item
                 value="recebimentos parcelas faturas clientes"
@@ -179,7 +179,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <DollarSign className="size-4 text-secondary" />
-                <span>Recebimentos & Parcelas</span>
+                <span>Recebimentos & parcelas</span>
               </Command.Item>
               <Command.Item
                 value="catalogo de servicos precos tabela"
@@ -187,7 +187,7 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <Layers className="size-4 text-secondary" />
-                <span>Catálogo de Serviços</span>
+                <span>Catálogo de serviços</span>
               </Command.Item>
               <Command.Item
                 value="ajustes configuracoes aparencia tema perfil"
@@ -195,12 +195,12 @@ export function CommandPalette() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-label hover:bg-card-secondary data-[selected=true]:bg-card-secondary"
               >
                 <Settings className="size-4 text-secondary" />
-                <span>Ajustes & Configurações</span>
+                <span>Ajustes & configurações</span>
               </Command.Item>
             </Command.Group>
           </Command.List>
 
-          <div className="flex items-center justify-between border-t border-border px-4 py-2 text-[11px] text-tertiary">
+          <div className="flex items-center justify-between border-t border-border px-4 py-2 text-caption2 text-tertiary">
             <span>Pressione ↑↓ para navegar e Enter para selecionar</span>
             <span>ESC para fechar</span>
           </div>

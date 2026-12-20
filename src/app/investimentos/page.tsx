@@ -4,6 +4,7 @@ import { PatrimonioHero } from '@/features/investimentos/components/patrimonio-h
 import { AtivoCard } from '@/features/investimentos/components/ativo-card';
 import { NovoInvestimentoSheet } from '@/features/investimentos/components/novo-investimento-sheet';
 import { EmptyState } from '@/components/ui/empty-state';
+import { plural } from '@/lib/plural';
 
 export default async function InvestimentosPage() {
   const [dadosInvestimentos, tipos] = await Promise.all([
@@ -18,7 +19,7 @@ export default async function InvestimentosPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-title1 font-bold tracking-tight text-label">Investimentos</h2>
+          <h2 className="text-title1 font-semibold tracking-tight text-label">Investimentos</h2>
           <p className="text-footnote text-secondary mt-0.5">
             Patrimônio consolidado e alocação estratégica de capital
           </p>
@@ -35,9 +36,9 @@ export default async function InvestimentosPage() {
       {/* Grade de Ativos */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-subhead font-semibold text-label">Seus Ativos</h3>
+          <h3 className="text-subhead font-semibold text-label">Seus ativos</h3>
           <span className="text-caption2 text-tertiary">
-            {investimentos.length} ativo(s)
+            {plural(investimentos.length, 'ativo', 'ativos')}
           </span>
         </div>
 

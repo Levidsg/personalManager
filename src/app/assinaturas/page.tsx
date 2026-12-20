@@ -5,6 +5,7 @@ import { ResumoCustosCards } from '@/features/assinaturas/components/resumo-cust
 import { AssinaturasChecklist } from '@/features/assinaturas/components/assinaturas-checklist';
 import { NovaAssinaturaSheet } from '@/features/assinaturas/components/nova-assinatura-sheet';
 import { formatarMes, mesAtual, somarMeses } from '@/lib/dates';
+import { plural } from '@/lib/plural';
 
 interface AssinaturasPageProps {
   searchParams: Promise<{
@@ -26,7 +27,7 @@ export default async function AssinaturasPage({ searchParams }: AssinaturasPageP
       {/* Header com Navegação de Mês e Botão de Nova Assinatura */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-title1 font-bold tracking-tight text-label">Assinaturas</h2>
+          <h2 className="text-title1 font-semibold tracking-tight text-label">Assinaturas</h2>
           <p className="text-footnote text-secondary mt-0.5">
             Recorrências, custo anualizado e checklist de pagamentos em {formatarMes(competencia)}
           </p>
@@ -42,7 +43,7 @@ export default async function AssinaturasPage({ searchParams }: AssinaturasPageP
             >
               <ChevronLeft className="size-4" />
             </Link>
-            <span className="px-3 text-caption1 font-semibold text-label capitalize min-w-[110px] text-center">
+            <span className="px-3 text-caption1 font-semibold text-label inline-block first-letter:uppercase min-w-[110px] text-center">
               {formatarMes(competencia)}
             </span>
             <Link
@@ -69,9 +70,9 @@ export default async function AssinaturasPage({ searchParams }: AssinaturasPageP
       {/* Checklist de Assinaturas */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-subhead font-semibold text-label">Checklist Mensal de Serviços</h3>
+          <h3 className="text-subhead font-semibold text-label">Checklist mensal de serviços</h3>
           <span className="text-caption2 text-tertiary">
-            {dados.itens.length} serviço(s) ativo(s)
+            {plural(dados.itens.length, 'serviço ativo', 'serviços ativos')}
           </span>
         </div>
 

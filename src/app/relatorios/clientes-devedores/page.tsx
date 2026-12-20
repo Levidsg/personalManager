@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import { Moeda } from '@/components/ui/moeda';
 import { ArrowLeft, AlertTriangle, FileText, CheckCircle2 } from 'lucide-react';
 import { getRelatorioDevedores } from '@/features/recebimentos/queries';
 import { formatarMoeda } from '@/lib/money';
 import { formatarData } from '@/lib/dates';
 import { PrintButton } from './print-button';
+import { plural } from '@/lib/plural';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,15 +40,15 @@ export default async function RelatorioClientesDevedoresPage({
                 : '/recebimentos'
             }
             className="p-2 rounded-xl text-secondary hover:text-label hover:bg-card-secondary transition-colors"
-            title="Voltar para Recebimentos"
+            title="Voltar para recebimentos"
           >
             <ArrowLeft className="size-5" />
           </Link>
           <div>
-            <h1 className="text-title3 font-bold text-label">
+            <h1 className="text-title3 font-semibold text-label">
               {clienteSelecionado
                 ? `Relatório de Cobrança — ${clienteSelecionado.nome}`
-                : 'Relatório de Cobrança por Cliente'}
+                : 'Relatório de cobrança por cliente'}
             </h1>
             <p className="text-caption2 text-tertiary">
               {clienteSelecionado
@@ -74,14 +76,14 @@ export default async function RelatorioClientesDevedoresPage({
         {/* Cabeçalho do Relatório */}
         <div className="flex flex-col sm:flex-row print:flex-row sm:items-start print:items-start justify-between gap-4 pb-6 border-b border-border">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-accent/10 text-accent text-caption2 font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-accent/10 text-accent text-caption2 font-semibold mb-2">
               <FileText className="size-3.5" />
-              <span>Relatório Financeiro</span>
+              <span>Relatório financeiro</span>
             </div>
-            <h2 className="text-title2 font-bold text-label">
+            <h2 className="text-title2 font-semibold text-label">
               {clienteSelecionado
                 ? `Valores a Receber — ${clienteSelecionado.nome}`
-                : 'Valores a Receber por Cliente'}
+                : 'Valores a receber por cliente'}
             </h2>
             <p className="text-caption1 text-secondary mt-1">
               {clienteSelecionado
@@ -101,24 +103,24 @@ export default async function RelatorioClientesDevedoresPage({
         {/* Resumo de Indicadores Executivos */}
         <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-3.5">
           <div className="p-3.5 rounded-xl bg-card-secondary border border-border space-y-1">
-            <span className="text-caption2 text-tertiary block">Total a Receber</span>
-            <span className="text-title3 font-bold text-label tabular-nums block">
-              {formatarMoeda(dados.totalGeralPendenteCentavos)}
+            <span className="text-caption2 text-tertiary block">Total a receber</span>
+            <span className="text-title3 font-semibold text-label tabular-nums block">
+              <Moeda centavos={dados.totalGeralPendenteCentavos} />
             </span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-card-secondary border border-border space-y-1">
-            <span className="text-caption2 text-tertiary block">Total em Atraso</span>
-            <span className={`text-title3 font-bold tabular-nums block ${dados.totalGeralAtrasadoCentavos > 0 ? 'text-red-500' : 'text-label'}`}>
-              {formatarMoeda(dados.totalGeralAtrasadoCentavos)}
+            <span className="text-caption2 text-tertiary block">Total em atraso</span>
+            <span className={`text-title3 font-semibold tabular-nums block ${dados.totalGeralAtrasadoCentavos > 0 ? 'text-red-500' : 'text-label'}`}>
+              <Moeda centavos={dados.totalGeralAtrasadoCentavos} />
             </span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-card-secondary border border-border space-y-1">
             <span className="text-caption2 text-tertiary block">
-              {clienteSelecionado ? 'Total Já Recebido' : 'Clientes Devedores'}
+              {clienteSelecionado ? 'Total já recebido' : 'Clientes devedores'}
             </span>
-            <span className="text-title3 font-bold text-label tabular-nums block">
+            <span className="text-title3 font-semibold text-label tabular-nums block">
               {clienteSelecionado
                 ? formatarMoeda(clienteSelecionado.totalRecebidoCentavos)
                 : dados.qtdClientesDevedores}
@@ -126,8 +128,8 @@ export default async function RelatorioClientesDevedoresPage({
           </div>
 
           <div className="p-3.5 rounded-xl bg-card-secondary border border-border space-y-1">
-            <span className="text-caption2 text-tertiary block">Parcelas em Aberto</span>
-            <span className="text-title3 font-bold text-label tabular-nums block">
+            <span className="text-caption2 text-tertiary block">Parcelas em aberto</span>
+            <span className="text-title3 font-semibold text-label tabular-nums block">
               {dados.qtdParcelasPendentes}
             </span>
           </div>
@@ -141,8 +143,8 @@ export default async function RelatorioClientesDevedoresPage({
             </div>
             <h3 className="text-headline font-semibold text-label">
               {clienteSelecionado
-                ? `${clienteSelecionado.nome} não possui valores pendentes!`
-                : 'Nenhum cliente com valores pendentes!'}
+                ? `${clienteSelecionado.nome} não tem valores pendentes`
+                : 'Nenhum cliente com valores pendentes'}
             </h3>
             <p className="text-caption1 text-secondary max-w-sm mx-auto">
               {clienteSelecionado
@@ -160,7 +162,7 @@ export default async function RelatorioClientesDevedoresPage({
                 {/* Cabeçalho do Cliente */}
                 <div className="p-4 bg-card-secondary flex flex-col sm:flex-row print:flex-row sm:items-center print:items-center justify-between gap-3 border-b border-border">
                   <div>
-                    <h3 className="text-subhead font-bold text-label flex items-center gap-2">
+                    <h3 className="text-subhead font-semibold text-label flex items-center gap-2">
                       <span>{cliente.clienteNome}</span>
                       {cliente.empresa && (
                         <span className="text-caption2 font-normal text-secondary">
@@ -171,17 +173,17 @@ export default async function RelatorioClientesDevedoresPage({
                     <div className="flex flex-wrap items-center gap-3 text-caption2 text-tertiary mt-0.5">
                       {cliente.email && <span>{cliente.email}</span>}
                       {cliente.telefone && <span>{cliente.telefone}</span>}
-                      <span>{cliente.parcelas.length} parcela(s)</span>
+                      <span>{plural(cliente.parcelas.length, 'parcela', 'parcelas')}</span>
                     </div>
                   </div>
 
                   <div className="sm:text-right print:text-right">
-                    <span className="text-caption2 text-tertiary block">Total a Pagar</span>
-                    <span className="text-title3 font-bold text-label tabular-nums block">
-                      {formatarMoeda(cliente.totalPendenteCentavos)}
+                    <span className="text-caption2 text-tertiary block">Total a pagar</span>
+                    <span className="text-title3 font-semibold text-label tabular-nums block">
+                      <Moeda centavos={cliente.totalPendenteCentavos} />
                     </span>
                     {cliente.totalAtrasadoCentavos > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-500">
+                      <span className="inline-flex items-center gap-1 text-caption2 font-semibold text-red-500">
                         <AlertTriangle className="size-3" />
                         {formatarMoeda(cliente.totalAtrasadoCentavos)} em atraso
                       </span>
@@ -195,7 +197,7 @@ export default async function RelatorioClientesDevedoresPage({
                     <thead>
                       <tr className="border-b border-border text-caption2 font-semibold text-secondary bg-card">
                         <th className="py-2.5 px-4">Projeto</th>
-                        <th className="py-2.5 px-4">Descrição da Parcela</th>
+                        <th className="py-2.5 px-4">Descrição da parcela</th>
                         <th className="py-2.5 px-4 whitespace-nowrap">Vencimento</th>
                         <th className="py-2.5 px-4 whitespace-nowrap">Situação</th>
                         <th className="py-2.5 px-4 text-right whitespace-nowrap">Valor</th>
@@ -211,16 +213,16 @@ export default async function RelatorioClientesDevedoresPage({
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">
                             {p.estaAtrasado ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/10 text-red-500">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-caption2 font-semibold bg-red-500/10 text-red-500">
                                 Atrasada ({p.diasAtraso}d)
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-secondary/10 text-secondary">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-caption2 font-medium bg-secondary/10 text-secondary">
                                 No prazo
                               </span>
                             )}
                           </td>
-                          <td className="py-3 px-4 text-right font-bold text-label tabular-nums whitespace-nowrap">
+                          <td className="py-3 px-4 text-right font-semibold text-label tabular-nums whitespace-nowrap">
                             {formatarMoeda(p.valorCentavos)}
                           </td>
                         </tr>
@@ -235,7 +237,7 @@ export default async function RelatorioClientesDevedoresPage({
 
         {/* Rodapé do Relatório */}
         <div className="pt-6 border-t border-border flex flex-col sm:flex-row print:flex-row items-center justify-between text-caption2 text-tertiary gap-2">
-          <span>Controle Financeiro • Gestão Freelancer</span>
+          <span>Controle financeiro • gestão freelancer</span>
           <span>Página 1 de 1</span>
         </div>
       </div>

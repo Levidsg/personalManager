@@ -52,7 +52,7 @@ export function AtivoCard({ ativo }: { ativo: AtivoItem }) {
         abaterSaldoMes,
         data: dataAporte,
       });
-      toast.sucesso(`Aporte de ${formatarMoeda(valorAporte)} registrado!`);
+      toast.sucesso(`Aporte de ${formatarMoeda(valorAporte)} registrado`);
       setSheetAporteAberto(false);
       setValorAporte(0);
     } catch {
@@ -110,7 +110,7 @@ export function AtivoCard({ ativo }: { ativo: AtivoItem }) {
 
             <div className="min-w-0">
               <h4 className="text-subhead font-semibold text-label truncate">{ativo.nome}</h4>
-              <span className="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-card-secondary text-secondary border border-border/60 mt-0.5">
+              <span className="inline-block px-1.5 py-0.5 rounded-md text-caption2 font-medium bg-card-secondary text-secondary border border-border/60 mt-0.5">
                 {ativo.tipoNome}
               </span>
             </div>
@@ -120,7 +120,7 @@ export function AtivoCard({ ativo }: { ativo: AtivoItem }) {
             type="button"
             onClick={handleExcluir}
             disabled={excluindo}
-            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-all cursor-pointer"
+            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-tertiary hover:text-red-500 hover:bg-red-500/10 transition-[color,background-color,border-color,box-shadow,opacity,transform] cursor-pointer"
             title="Excluir ativo"
             aria-label="Excluir ativo"
           >
@@ -131,7 +131,7 @@ export function AtivoCard({ ativo }: { ativo: AtivoItem }) {
         {/* Saldo */}
         <div>
           <span className="text-caption2 text-tertiary">Saldo acumulado</span>
-          <div className="text-xl font-bold text-label tabular-nums">
+          <div className="text-xl font-semibold text-label tabular-nums">
             {formatarMoeda(ativo.saldoCentavos)}
           </div>
         </div>
@@ -178,7 +178,7 @@ export function AtivoCard({ ativo }: { ativo: AtivoItem }) {
                 value={valorAporte}
                 onChange={setValorAporte}
                 autoFocus
-                className="w-full text-2xl font-bold"
+                className="w-full text-2xl font-semibold"
               />
             </div>
 
@@ -211,7 +211,7 @@ export function AtivoCard({ ativo }: { ativo: AtivoItem }) {
               disabled={salvandoAporte}
               className="w-full mt-3"
             >
-              {salvandoAporte ? 'Registrando...' : 'Confirmar Aporte'}
+              {salvandoAporte ? 'Registrando...' : 'Confirmar aporte'}
             </Button>
           </form>
         </SheetContent>
@@ -232,7 +232,7 @@ export function AtivoCard({ ativo }: { ativo: AtivoItem }) {
                 value={novoSaldo}
                 onChange={setNovoSaldo}
                 autoFocus
-                className="w-full text-2xl font-bold"
+                className="w-full text-2xl font-semibold"
               />
             </div>
 
@@ -245,7 +245,7 @@ export function AtivoCard({ ativo }: { ativo: AtivoItem }) {
               disabled={salvandoAjuste}
               className="w-full mt-3"
             >
-              {salvandoAjuste ? 'Salvando...' : 'Salvar Novo Saldo'}
+              {salvandoAjuste ? 'Salvando...' : 'Salvar novo saldo'}
             </Button>
           </form>
         </SheetContent>

@@ -15,7 +15,7 @@ export function PrintButton() {
       className="flex items-center gap-2 shadow-xs cursor-pointer"
     >
       <Printer className="size-4" />
-      <span>Salvar PDF / Imprimir</span>
+      <span>Salvar PDF / imprimir</span>
     </Button>
   );
 }

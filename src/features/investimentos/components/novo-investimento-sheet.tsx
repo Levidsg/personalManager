@@ -52,7 +52,7 @@ export function NovoInvestimentoSheet({ tipos }: { tipos: TipoInvestimentoOpcao[
         saldoInicialCentavos,
         cor,
       });
-      toast.sucesso('Investimento cadastrado com sucesso!');
+      toast.sucesso('Investimento cadastrado');
       setAberto(false);
       setNome('');
       setSaldoInicialCentavos(0);
@@ -72,7 +72,7 @@ export function NovoInvestimentoSheet({ tipos }: { tipos: TipoInvestimentoOpcao[
         </Button>
       </SheetTrigger>
       <SheetContent
-        titulo="Novo Investimento"
+        titulo="Novo investimento"
         descricao="Cadastre uma ação, FII, renda fixa ou reserva"
       >
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -114,7 +114,7 @@ export function NovoInvestimentoSheet({ tipos }: { tipos: TipoInvestimentoOpcao[
             <CurrencyInput
               value={saldoInicialCentavos}
               onChange={setSaldoInicialCentavos}
-              className="w-full text-2xl font-bold"
+              className="w-full text-2xl font-semibold"
             />
           </div>
 
@@ -142,7 +142,7 @@ export function NovoInvestimentoSheet({ tipos }: { tipos: TipoInvestimentoOpcao[
           </div>
 
           <Button type="submit" disabled={salvando} className="w-full mt-4">
-            {salvando ? 'Salvando...' : 'Cadastrar Ativo'}
+            {salvando ? 'Salvando...' : 'Cadastrar ativo'}
           </Button>
         </form>
       </SheetContent>

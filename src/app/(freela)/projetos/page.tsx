@@ -11,7 +11,7 @@ export default async function ProjetosPage() {
     <div className="space-y-5">
       {/* No celular o título já está na barra do topo; aqui só no desktop. */}
       <div className="hidden lg:block">
-        <h2 className="text-title1 font-bold tracking-tight text-label">Projetos</h2>
+        <h2 className="text-title1 font-semibold tracking-tight text-label">Projetos</h2>
         <p className="mt-0.5 text-footnote text-secondary">
           Arraste os cards para acompanhar cada etapa até a entrega
         </p>

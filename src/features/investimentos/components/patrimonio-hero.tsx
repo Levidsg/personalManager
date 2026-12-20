@@ -3,6 +3,7 @@
 import { TrendingUp } from 'lucide-react';
 import { formatarMoeda, type Centavos } from '@/lib/money';
 import type { GrupoDistribuicaoInvestimento } from '@/lib/finance';
+import { plural } from '@/lib/plural';
 
 export interface PatrimonioHeroProps {
   totalPatrimonio: Centavos;
@@ -13,18 +14,18 @@ export function PatrimonioHero({ totalPatrimonio, distribuicao }: PatrimonioHero
   return (
     <div className="rounded-2xl bg-card border border-border p-5 space-y-4 shadow-xs">
       <div className="flex items-center justify-between">
-        <span className="text-caption1 font-medium text-secondary">Total Patrimonial</span>
+        <span className="text-caption1 font-medium text-secondary">Total patrimonial</span>
         <div className="size-8 rounded-full bg-accent/10 text-accent flex items-center justify-center">
           <TrendingUp className="size-4" strokeWidth={2} />
         </div>
       </div>
 
       <div>
-        <div className="text-3xl lg:text-4xl font-bold tracking-tight text-label tabular-nums">
+        <div className="text-3xl lg:text-4xl font-semibold tracking-tight text-label tabular-nums">
           {formatarMoeda(totalPatrimonio)}
         </div>
         <p className="text-footnote text-secondary mt-1">
-          Distribuído em {distribuicao.length} classe(s) de ativos
+          Distribuído em {plural(distribuicao.length, 'classe de ativo', 'classes de ativos')}
         </p>
       </div>
 
@@ -39,7 +40,7 @@ export function PatrimonioHero({ totalPatrimonio, distribuicao }: PatrimonioHero
                   width: `${item.percentualPb / 100}%`,
                   backgroundColor: item.cor,
                 }}
-                className="h-full first:rounded-l-full last:rounded-r-full transition-all duration-300"
+                className="h-full first:rounded-l-full last:rounded-r-full transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300"
                 title={`${item.tipoNome}: ${item.percentualFormatado}`}
               />
             ))}

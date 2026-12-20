@@ -197,13 +197,13 @@ export async function getDashboardData(
 
   // Função auxiliar de variação percentual
   const calcularDelta = (atual: number, anterior: number) => {
-    if (anterior === 0) return { percentual: 0, positivo: atual >= 0, texto: 'Sem base ant.' };
+    if (anterior === 0) return { percentual: 0, positivo: atual >= 0, texto: 'Sem mês anterior para comparar' };
     const diff = atual - anterior;
     const perc = Number(((Math.abs(diff) / Math.abs(anterior)) * 100).toFixed(1));
     return {
       percentual: perc,
       positivo: diff >= 0,
-      texto: `${diff >= 0 ? '+' : '-'}${perc}% vs mês ant.`,
+      texto: `${diff >= 0 ? '+' : '-'}${perc}% vs mês anterior`,
     };
   };
 
